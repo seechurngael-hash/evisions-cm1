@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Andika,"Trebu
 h1,h2,h3,.f{font-family:Fredoka,Andika,system-ui,sans-serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
 button,input,textarea,select{font:inherit;color:inherit}
 .wrap{max-width:960px;margin:0 auto;padding:0 max(4vw,16px)}
-.band{padding:clamp(20px,3.5vw,40px) 0}
+.band{padding-top:clamp(20px,3.5vw,40px);padding-bottom:clamp(20px,3.5vw,40px)}
 .btn{--c:#2b5cff;--d:#1a3cc0;--t:#fff;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:10px 24px;border-radius:16px;border:0;background:var(--c);color:var(--t);font:600 19px/1.1 Fredoka,system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 0 var(--d);transform:translateY(0);transition:transform .08s,box-shadow .08s}
 .btn:active:not(:disabled){transform:translateY(4px);box-shadow:0 1px 0 var(--d)}
 .btn.green{--c:#18a35f;--d:#0d7341}.btn.sun{--c:#ffd23f;--d:#d9a400;--t:#1b2240}.btn.red{--c:#f2483c;--d:#b52a20}
@@ -110,7 +110,7 @@ label.lab{display:block;font-weight:700;margin-bottom:6px}
       <label class="lab" for="name">Prénom</label>
       <input id="name" class="inp" autocomplete="off" autocapitalize="words" maxlength="24" placeholder="Écris ton prénom">
       <p id="pend"></p>
-      <div class="stack-btn"><button id="start" class="btn green">Jouer !</button><button id="track" class="btn ghost">Mon suivi</button></div>
+      <div class="stack-btn"><button id="start" class="btn green">Jouer !</button><button id="track" class="btn ghost">Mon suivi</button><button id="howBtn" class="btn sun">Comment ça marche ?</button></div>
     </section>
     <section id="playerCard" class="card"></section>
   </div>
@@ -120,7 +120,7 @@ label.lab{display:block;font-weight:700;margin-bottom:6px}
     <p id="perInfo" class="small" style="margin:0 0 10px"></p>
     <div id="planList" class="epr"></div>
     <p class="small">Deux essais par question. Si tu te trompes, Plume te donne une astuce. Les cases étoiles du plateau rapportent des points bonus !</p>
-    <button id="parentLink" class="plink">Espace parent</button>
+    <button id="parentLink" class="plink">Espace parent</button> · <button id="faqLink" class="plink">FAQ</button>
   </section>
 </main>
 
@@ -198,7 +198,7 @@ details.draft summary{cursor:pointer;font:600 18px Fredoka,system-ui,sans-serif;
 <main id="v-quiz" class="wrap band" hidden>
   <div class="hud">
     <span id="qcount" class="f"></span><span id="flame" class="flame"></span>
-    <span class="coin" id="coin"><i>XP</i><span id="qxp">0</span></span><button id="quit" class="quit">Quitter</button>
+    <span class="coin" id="coin"><i>XP</i><span id="qxp">0</span></span><button id="qhelp" class="hbtn">Aide</button><button id="quit" class="quit">Quitter</button>
   </div>
   <div id="mtrack" class="mtrack" aria-label="Plateau de la partie"></div>
   <div id="qbox"></div>
@@ -309,6 +309,25 @@ select.inp{width:min(100%,340px)}
 .gate{max-width:460px}
 </style>
 <main id="v-parent" class="wrap band par" hidden></main>
+
+<style>
+.help h2.ht{font-size:clamp(28px,4vw,38px)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 20px}
+.tab{min-height:50px;padding:8px 20px;border-radius:16px;border:2px solid var(--line);background:var(--card);font:600 18px Fredoka,system-ui,sans-serif;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.tab[aria-selected=true]{background:#2b5cff;border-color:#2b5cff;color:#fff;box-shadow:0 4px 0 #1a3cc0}
+.panel h3{font-size:22px;margin:24px 0 8px}.panel h3:first-child{margin-top:0}
+.panel p,.panel li{max-width:72ch}.panel ul{padding-left:1.2em}.panel li{margin:5px 0}
+.panel details{border:2px solid var(--line);border-radius:16px;padding:2px 16px;margin:10px 0;background:var(--card)}
+.panel details[open]{border-color:#2b5cff}
+.panel summary{cursor:pointer;font:600 18px Fredoka,system-ui,sans-serif;min-height:50px;display:flex;align-items:center}
+.panel details p{margin:4px 0 12px}
+.spgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:10px 0}
+.spgrid div{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:14px;padding:10px 12px}
+.spgrid svg{width:38px;height:38px;flex:none}
+.legc{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-2px;margin-right:6px}
+.hbtn{background:none;border:2px solid var(--line);border-radius:999px;min-height:44px;padding:4px 14px;cursor:pointer;font:600 16px Fredoka,system-ui,sans-serif;color:var(--blue)}
+</style>
+<main id="v-help" class="wrap band help" hidden></main>
 
 <style>
 .modal{position:fixed;inset:0;background:rgba(10,15,35,.55);display:grid;place-items:center;padding:16px;z-index:40}
@@ -745,7 +764,7 @@ function mountBoard(root,p,ctx={}){
 }
 
 /* ================= vues ================= */
-const VIEWS=['home','quiz','res','parent'];
+const VIEWS=['home','quiz','res','parent','help'];
 const show=v=>{for(const id of VIEWS)$('#v-'+id).hidden=id!==v;$('#testbar').hidden=!((S&&S.test&&v==='quiz')||(v==='res'&&$('#v-res').dataset.test==='1'));window.scrollTo(0,0)};
 function ask(text,yes='Oui'){return new Promise(res=>{$('#mtext').textContent=text;$('#myes').textContent=yes;$('#modal').hidden=false;
   const done=v=>{$('#modal').hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false);$('#myes').focus()})}
@@ -1061,6 +1080,96 @@ function renderParent(skipGate){
   v.querySelectorAll('.delp').forEach(b=>b.onclick=async()=>{const n=b.dataset.n;if(!(await ask(`Effacer toutes les parties, l'XP, les badges et le plateau de ${n} ? C'est définitif.`,'Effacer')))return;delete DB.profiles[n];if(DB.current===n){DB.current='';$('#name').value=''}save();renderParent(true)});
   $('#pBack').onclick=renderHome;
 }
+
+/* ================= aide, FAQ, comment ça marche ================= */
+let helpFrom='home';
+const HELP_TABS=[['how','Comment ça marche'],['faq','FAQ'],['aide','Aide']];
+function helpHow(){
+  const C=[['add','Addition posée'],['sub','Soustraction posée'],['mul','Multiplication posée'],['div','Division (quotient et reste)'],['conj','4 verbes à conjuguer'],['gram','Grammaire'],['orth','Homophones'],['num','Grands nombres'],['frac','Fractions'],['mes','Conversions de mesures'],['geo','Géométrie'],['pb','Un problème']];
+  return`<h3>Une partie en bref</h3>
+  <p>Une partie compte 15 questions, différentes à chaque fois, et dure en général 15 à 25 minutes. Elle couvre le programme de CM1 :</p>
+  <div class="epr">${C.map(c=>`<span style="${dc(c[0])}">${c[1]}</span>`).join('')}</div>
+  <p class="small">Conjugaison : un verbe par temps (présent, futur, imparfait, passé composé), des 1er, 2e et 3e groupes, plus être et avoir. Grammaire : nature des mots et sujet du verbe. Homophones : a/à, et/est, son/sont, on/ont, ou/où, ces/ses. Géométrie : périmètre, aire et vocabulaire des figures.</p>
+  <h3>Répondre à une question</h3>
+  <ul><li>L'enfant écrit sa réponse, puis appuie sur <b>Vérifier</b>. La correction est immédiate.</li>
+  <li>S'il se trompe, Plume, le petit crayon mascotte, lui donne une astuce et il a droit à un <b>deuxième essai</b>.</li>
+  <li>Au deuxième échec, la réponse et la méthode s'affichent. La question reviendra en « défi » au début de la partie suivante.</li>
+  <li>Le bouton <b>Coup de pouce</b> donne un indice à tout moment, sans rien coûter.</li>
+  <li>Un <b>brouillon quadrillé</b> se trouve sous chaque question : on y écrit au doigt ou au stylet, avec un crayon, une gomme et un bouton pour tout effacer.</li></ul>
+  <h3>Des astuces qui expliquent l'erreur</h3>
+  <p>Le jeu reconnaît les erreurs les plus fréquentes et explique précisément ce qui ne va pas : un 0 de décalage oublié dans une multiplication, l'aire calculée à la place du périmètre, les parts blanches comptées au lieu des parts coloriées, le présent employé à la place de l'imparfait, « aller » conjugué avec l'auxiliaire avoir…</p>
+  <h3>La note</h3>
+  <p>1 point quand la réponse est trouvée du premier coup, ½ point au deuxième essai. La note est ramenée sur 20. Les erreurs ne sont jamais sanctionnées : elles deviennent « Mes défis pour la prochaine fois », avec trois rubriques : pourquoi je me suis trompé, la méthode, l'astuce à retenir.</p>
+  <h3>Le plateau de la partie</h3>
+  <p>Les 15 questions forment un parcours de Départ à Arrivée, et Plume avance sur la question en cours. On peut toucher une case pour y revenir. Une fois répondue, chaque case prend une couleur :</p>
+  <ul><li><span class="legc" style="background:#18a35f"></span>vert : trouvé du premier coup</li><li><span class="legc" style="background:#f59e0b"></span>orange : trouvé au deuxième essai</li><li><span class="legc" style="background:#2b5cff"></span>bleu : réponse expliquée, on a compris ensemble</li></ul>
+  <p>Trois cases étoiles sont placées au hasard : elles rapportent 10 XP de plus si la réponse est trouvée du premier coup.</p>
+  <h3>Le grand jeu de l'oie</h3>
+  <p>Sur l'accueil, un plateau de 63 cases. À la fin de chaque partie, le pion avance d'une case par point gagné, plus 2 cases si la note atteint 16/20. L'enfant lance ensuite le dé pour avancer encore. Il faut environ 4 à 5 parties pour faire un tour. Toutes les cases spéciales sont positives : pas de prison, pas de recul.</p>
+  <div class="spgrid">${['oie','pont','fusee','etoile','coffre','arrivee'].map(t=>`<div>${ICON[t]}<span>${SPN[t]}</span></div>`).join('')}</div>
+  <h3>Les récompenses</h3>
+  <ul><li><b>Points d'expérience (XP)</b> et 10 niveaux, d'Apprenti à Super-héros du savoir.</li>
+  <li><b>Bonus de série</b> pour les bonnes réponses d'affilée, et suivi des séances consécutives à 14/20 ou plus.</li>
+  <li><b>${BADGES.length} badges</b> à collectionner, avec des confettis à chaque nouveau badge (la liste complète est dans l'onglet Aide).</li>
+  <li><b>Un objectif récompense</b> choisi par le parent dans l'espace parent, par exemple « une sortie au cinéma » quand l'enfant a fini un tour du jeu de l'oie. Une barre de progression s'affiche sur son accueil.</li></ul>
+  <h3>Un programme calé sur l'année scolaire</h3>
+  <p>Les questions suivent la progression de l'année. La période change automatiquement avec la date et peut être réglée à la main dans l'espace parent.</p>
+  <ul>${[1,2,3,4,5].map(n=>`<li><b>${PER[n]}</b>${n===autoPer()?' (en ce moment)':''} : ${PERX[n]}</li>`).join('')}</ul>
+  <h3>L'espace parent</h3>
+  <p>Accessible en bas de l'accueil, il permet de tester une partie avant de la confier à l'enfant (le test est enregistré à part), de voir un aperçu des questions avec les réponses, de régler la période, de fixer un objectif récompense et de sauvegarder ou transférer le suivi. À la fin de chaque partie, un <b>bilan détaillé</b> est aussi disponible : acquis par compétence, carte des forces et faiblesses, évolution des notes, conseils pour les séances suivantes.</p>`;
+}
+const FAQ=[
+ ['Faut-il créer un compte ou installer quelque chose ?','Non. Il suffit d\'ouvrir le lien dans un navigateur. Pas de compte, pas d\'application, pas d\'inscription.'],
+ ['Quelles données sont collectées ?','Aucune. Le jeu ne collecte, n\'envoie et ne conserve aucune donnée personnelle. La progression de chaque enfant reste enregistrée dans le navigateur de son propre appareil : aucun serveur ne stocke de résultats et personne ne voit ceux des autres.'],
+ ['Sur quels appareils fonctionne le jeu ?','Sur tout navigateur récent (Chrome, Safari, Firefox, Edge), sous Windows, Mac, iPad, Android ou Chromebook. Une tablette est idéale pour le brouillon au doigt ou au stylet.'],
+ ['La progression est-elle conservée d\'une fois sur l\'autre ?','Oui, sur le même appareil et dans le même navigateur. Elle est perdue en navigation privée, si l\'on efface les données du navigateur, ou si l\'on change d\'appareil. Pour la transférer, utilisez « Copier la sauvegarde » dans l\'espace parent, puis collez-la sur l\'autre appareil.'],
+ ['Plusieurs enfants peuvent-ils utiliser la même tablette ?','Oui. Chaque enfant écrit son prénom et retrouve ses propres points, badges, plateau et bilan.'],
+ ['Combien de temps et à quelle fréquence ?','Une partie dure environ 15 à 25 minutes. Deux ou trois parties par semaine sont plus efficaces qu\'une longue séance.'],
+ ['Comment est calculée la note ?','1 point par réponse trouvée du premier coup, ½ point au deuxième essai, puis la note est ramenée sur 20. Une réponse expliquée après deux essais ne rapporte pas de point mais donne 2 XP pour l\'effort.'],
+ ['Pourquoi certaines questions reviennent-elles ?','Les questions manquées reviennent au début de la partie suivante, sous forme de « défis » (3 au maximum à la fois), avec de nouveaux nombres. Les réussir fait progresser… et peut rapporter le badge « Rattrapage réussi ».'],
+ ['Le programme ne correspond pas à ce que fait la classe.','Dans l\'espace parent, rubrique « Période du programme », choisissez la période qui convient. Par exemple, restez en période 2 si les nombres décimaux n\'ont pas encore été étudiés.'],
+ ['Comment entrer dans l\'espace parent ?','En bas de l\'accueil, touchez « Espace parent », puis répondez à la petite multiplication demandée. Ce n\'est pas un mot de passe, simplement une vérification pour les adultes.'],
+ ['Comment tester le jeu avant de le confier à mon enfant ?','Dans l\'espace parent, touchez « Lancer une partie de test ». Vous pouvez afficher les bonnes réponses pour aller plus vite. Le test est enregistré à part et n\'apparaît pas dans le suivi de l\'enfant.'],
+ ['Comment fixer une récompense ?','Dans l\'espace parent, rubrique « Objectif récompense » : indiquez la récompense (par exemple une sortie au cinéma) et la condition (finir un tour du jeu de l\'oie, atteindre un niveau, gagner des badges ou enchaîner des bonnes notes). La barre de progression s\'affiche sur l\'accueil de l\'enfant.'],
+ ['Puis-je partager le bilan avec l\'enseignant ?','Oui. En bas du bilan, dans « Bilan détaillé pour les parents », le bouton « Copier le bilan » copie un résumé à coller dans un message ou un mail.'],
+ ['Les accents comptent-ils en conjugaison ?','Oui. Si seul un accent manque, Plume le signale et l\'enfant peut corriger au deuxième essai.'],
+ ['Comment écrire une fraction ou un nombre décimal ?','Une fraction s\'écrit avec une barre : 3/4. Pour un nombre décimal, la virgule et le point sont acceptés : 2,5 ou 2.5. Les espaces dans les grands nombres sont acceptés aussi.'],
+ ['Les animations sont trop nombreuses.','Si l\'appareil est réglé pour réduire les animations (option d\'accessibilité du système), le jeu les désactive automatiquement.'],
+ ['Une question, une remarque ou une erreur repérée ?','Signalez-la à la personne qui vous a transmis le lien : le jeu est régulièrement amélioré.']
+];
+function helpFaq(){return FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')}
+function helpAide(){return`<h3>Pendant une partie</h3>
+  <ul><li><b>Répondre</b> : écrivez la réponse puis touchez « Vérifier ». La touche Entrée du clavier fonctionne aussi.</li>
+  <li><b>Choix multiples</b> : touchez une proposition (elle devient colorée), puis « Vérifier ».</li>
+  <li><b>Brouillon</b> : touchez « Brouillon » pour l'ouvrir ou le fermer. « Crayon » pour écrire, « Gomme » pour effacer une partie, « Tout effacer » pour repartir de zéro.</li>
+  <li><b>Se déplacer</b> : boutons « Précédente » et « Suivante », ou touchez une case du plateau.</li>
+  <li><b>Terminer</b> : sur la dernière question, touchez « Arrivée : voir mon bilan ». Les questions non vérifiées comptent zéro.</li>
+  <li><b>Quitter</b> : en haut à droite. Attention, les réponses de la partie en cours ne sont pas gardées.</li></ul>
+  <h3>Les badges à gagner</h3>
+  <div class="badges">${BADGES.map(b=>`<div class="bdg">${medal(b,true)}<b>${b.n}</b><span>${b.x}</span></div>`).join('')}</div>
+  <h3>En cas de problème</h3>
+  <details><summary>La page reste blanche ou s'affiche mal</summary><p>Rechargez la page. Si le problème continue, mettez à jour le navigateur, ou essayez-en un autre (Chrome, Safari, Firefox ou Edge).</p></details>
+  <details><summary>La progression a disparu</summary><p>Vérifiez que vous utilisez le même appareil, le même navigateur, et que vous n'êtes pas en navigation privée. Le prénom doit être écrit exactement de la même façon. Si les données du navigateur ont été effacées, la progression ne peut pas être récupérée, sauf si une sauvegarde a été copiée dans l'espace parent.</p></details>
+  <details><summary>Le brouillon ne réagit pas</summary><p>Fermez puis rouvrez le brouillon en touchant « Brouillon ». Sur certains appareils, il faut tenir la tablette immobile pendant le tracé pour éviter que la page défile.</p></details>
+  <details><summary>Le clavier cache la question</summary><p>Faites défiler la page vers le haut, ou fermez le clavier après avoir écrit la réponse, puis touchez « Vérifier ».</p></details>
+  <h3>Ouvrir le jeu comme une application</h3>
+  <ul><li><b>iPad / iPhone (Safari)</b> : touchez l'icône Partager, puis « Sur l'écran d'accueil ».</li>
+  <li><b>Android (Chrome)</b> : touchez le menu ⋮, puis « Ajouter à l'écran d'accueil ».</li>
+  <li><b>Ordinateur</b> : ajoutez la page à vos favoris.</li></ul>`}
+function renderHelp(tab='how',from){
+  if(from)helpFrom=from;
+  const v=$('#v-help');
+  v.innerHTML=`<h2 class="ht">Aide et informations</h2>
+    <div class="tabs" role="tablist">${HELP_TABS.map(([k,l])=>`<button class="tab" role="tab" data-t="${k}" aria-selected="${k===tab}">${l}</button>`).join('')}</div>
+    <section class="card panel" role="tabpanel">${tab==='how'?helpHow():tab==='faq'?helpFaq():helpAide()}</section>
+    <div class="stack-btn" style="margin-top:22px"><button class="btn" id="helpBack">${helpFrom==='quiz'?'Retour à la partie':'Retour à l\'accueil'}</button></div>`;
+  v.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{renderHelp(b.dataset.t);v.querySelector(`.tab[data-t="${b.dataset.t}"]`).focus()});
+  $('#helpBack').onclick=()=>{if(helpFrom==='quiz'&&S){show('quiz');requestAnimationFrame(()=>placePawn(false))}else renderHome()};
+  if(!v.hidden)return;show('help');
+}
+$('#howBtn').onclick=()=>renderHelp('how','home');
+$('#faqLink').onclick=()=>renderHelp('faq','home');
+$('#qhelp').onclick=()=>renderHelp('aide','quiz');
 
 window.__rv={GENS,check,buildQuestions,words,doRoll,fixP,setPer:n=>{CUR_PER=n}};
 renderHome();
