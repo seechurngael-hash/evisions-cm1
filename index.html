@@ -18,6 +18,7 @@
 :root[data-theme=dark]{color-scheme:dark;--bg:#10173a;--ink:#f1f3ff;--soft:#b3badb;--blue:#9cb2ff;--line:#2b356b;--card:#18214a;--tint:#1f2a5c;--ok:#4fd690;--mid:#ffb547;--ko:#ff7d73;--hl:#6a5800}
 :root[data-theme=light]{color-scheme:light;--bg:#ffffff;--ink:#1b2240;--soft:#5b6385;--blue:#2b5cff;--line:#dfe5f7;--card:#ffffff;--tint:#f2f5ff;--ok:#128a50;--mid:#c06a00;--ko:#d93a30;--hl:#ffe46b}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Andika,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.f{font-family:Fredoka,Andika,system-ui,sans-serif;font-weight:600;line-height:1.12;margin:0;text-wrap:balance}
 button,input,textarea,select{font:inherit;color:inherit}
@@ -110,17 +111,20 @@ label.lab{display:block;font-weight:700;margin-bottom:6px}
       <label class="lab" for="name">Prénom</label>
       <input id="name" class="inp" autocomplete="off" autocapitalize="words" maxlength="24" placeholder="Écris ton prénom">
       <p id="pend"></p>
-      <div class="stack-btn"><button id="start" class="btn green">Jouer !</button><button id="track" class="btn ghost">Mon suivi</button><button id="howBtn" class="btn sun">Comment ça marche ?</button></div>
+      <div class="stack-btn"><button id="start" class="btn green">Jouer !</button><button id="track" class="btn ghost">Mon suivi</button><button id="howBtn" class="btn sun">Comment ça marche ?</button><button id="albumBtn" class="btn ghost" hidden>Mon album</button></div>
     </section>
     <section id="playerCard" class="card"></section>
   </div>
+  <section id="missionCard" class="card" style="margin-top:20px"></section>
+  <div class="duo"><section id="chronoCard" class="card"></section><section id="beltCard" class="card" hidden></section></div>
   <section class="card" style="margin-top:20px"><div id="homeBoard"></div></section>
   <section class="card plan">
     <h2>Les épreuves de la partie</h2>
     <p id="perInfo" class="small" style="margin:0 0 10px"></p>
     <div id="planList" class="epr"></div>
-    <p class="small">Deux essais par question. Si tu te trompes, Plume te donne une astuce. Les cases étoiles du plateau rapportent des points bonus !</p>
+    <p class="small">12 questions par partie, tirées parmi ces épreuves : elles changent à chaque fois. Deux essais par question. Si tu te trompes, Plume te donne une astuce. Les cases étoiles du plateau rapportent des points bonus !</p>
     <button id="parentLink" class="plink">Espace parent</button> · <button id="faqLink" class="plink">FAQ</button>
+    <p class="small" style="margin-top:4px">Aucune donnée personnelle collectée. Un compteur de visites anonyme et sans cookie mesure seulement la fréquentation de la page.</p>
   </section>
 </main>
 
@@ -291,6 +295,59 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
 details.corr summary,details.parentz>summary{cursor:pointer;font:600 20px Fredoka,system-ui,sans-serif;color:var(--blue);min-height:48px;display:flex;align-items:center}
 .status{color:var(--ok);font-weight:700;min-height:1.5em}
 </style>
+<style>
+.clues{margin:0 0 12px;padding-left:1.4em;font-size:clamp(18px,2.4vw,21px)}
+.clues li{background:var(--tint);border-radius:12px;padding:8px 12px;margin:8px 0;border-left:5px solid var(--dc)}
+.clueb{margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin:10px 0}
+.tcard{position:relative;border:4px solid var(--dc);border-radius:18px;background:var(--card);padding:0 0 12px;overflow:hidden;box-shadow:0 5px 0 color-mix(in srgb,var(--dc) 40%,transparent)}
+.tchead{display:flex;align-items:center;gap:8px;background:var(--dc);color:#fff;padding:8px 12px;font:600 15px Fredoka,system-ui,sans-serif}
+.tchead svg{width:30px;height:30px;flex:none}
+.tcard b{display:block;font:600 19px/1.15 Fredoka,system-ui,sans-serif;padding:10px 12px 4px}
+.tcard p{margin:0;padding:0 12px;font-size:15px}
+.tcard.lock{filter:grayscale(.85);opacity:.6;border-style:dashed}
+.tcard.new{animation:flip .7s ease-out}
+@keyframes flip{0%{transform:perspective(600px) rotateY(90deg)}100%{transform:perspective(600px) rotateY(0)}}
+.mission{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.mission>div:first-child{flex:1 1 320px}
+.streak{display:flex;gap:6px;margin-top:8px}
+.streak i{width:26px;height:26px;border-radius:50%;background:var(--tint);border:3px solid var(--line)}
+.streak i.on{background:#f59e0b;border-color:#c06a00;box-shadow:0 0 0 3px color-mix(in srgb,#f59e0b 25%,transparent)}
+.fb .cards{grid-template-columns:repeat(auto-fill,minmax(200px,260px))}
+</style>
+<style>
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;margin-top:20px;align-items:start}
+#beltCard summary{cursor:pointer;font-size:24px;min-height:48px;display:flex;align-items:center}
+.mapbox svg{display:block;width:min(100%,520px);height:auto;cursor:crosshair;touch-action:manipulation;border-radius:18px;border:3px solid var(--line)}
+.ord{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.ordb{position:relative;text-align:left;min-height:56px;padding:10px 16px 10px 58px;border-radius:16px;border:3px solid var(--line);background:var(--card);font:600 18px Fredoka,system-ui,sans-serif;cursor:pointer;color:var(--ink);box-shadow:0 4px 0 var(--line)}
+.ordb .num{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;border:3px dashed var(--line);display:grid;place-items:center;font-size:18px}
+.ordb.on{border-color:var(--dc)}.ordb.on .num{background:var(--dc);border:0;color:#fff}
+.frise{list-style:none;padding:0;margin:12px 0;border-left:5px solid var(--dc);padding-left:16px}
+.frise li{margin:8px 0;position:relative}.frise li::before{content:"";position:absolute;left:-26px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--dc);border:3px solid var(--card)}
+.frise b{display:inline-block;min-width:9em;color:var(--dc)}
+.belts{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.beltrow{display:flex;gap:10px;align-items:center;background:var(--tint);border-radius:14px;padding:8px 12px;border-left:6px solid var(--dc)}
+.beltrow>div{flex:1}.beltrow b{display:block;font-family:Fredoka,system-ui,sans-serif}.beltrow span{font-size:14px;color:var(--soft)}
+.beltrow .meter{height:8px;margin-top:4px}.belt{width:54px;height:27px;flex:none}
+.beltrow.up{animation:pop .6s;box-shadow:0 0 0 4px color-mix(in srgb,#ffd23f 50%,transparent)}
+.chronoi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+@media(max-width:600px){.chronoi{grid-template-columns:1fr;justify-items:center;text-align:center}}
+.count{font:700 min(40vw,220px)/1 Fredoka,system-ui,sans-serif;color:#2b5cff;text-align:center;animation:pop .6s}
+.chud{display:flex;align-items:center;gap:14px;margin-bottom:12px}.chud .f{font-size:34px;color:var(--blue);min-width:2ch;text-align:right}
+.tbar{flex:1;height:18px;border-radius:99px;background:var(--tint);border:2px solid var(--line);overflow:hidden}.tbar i{display:block;height:100%;background:linear-gradient(90deg,#f2483c,#ffd23f,#18a35f)}
+.lanes{display:grid;gap:6px;margin-bottom:14px}.lane{display:grid;grid-template-columns:7.5em minmax(0,1fr);align-items:center;gap:8px;font-weight:700;font-size:15px}
+.track{position:relative;height:46px;border-radius:12px;background:repeating-linear-gradient(90deg,var(--tint) 0 22px,var(--card) 22px 44px);border:2px solid var(--line)}
+.runner{position:absolute;bottom:-2px;left:0;width:40px}.lane.ghost .runner{opacity:.45;filter:grayscale(1)}
+.chq{text-align:center;padding:14px}.chq .op{margin:0;font-size:clamp(36px,8vw,56px)}
+.typed{font:700 40px/1.2 Fredoka,system-ui,sans-serif;min-height:52px;letter-spacing:.06em}
+.chq.good{animation:okflash .4s}.chq.bad{animation:shake .35s}
+@keyframes okflash{50%{background:color-mix(in srgb,#18a35f 25%,var(--card))}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:420px;margin:16px auto 0}
+.key{min-height:68px;border-radius:18px;border:0;background:#2b5cff;color:#fff;font:700 30px Fredoka,system-ui,sans-serif;box-shadow:0 5px 0 #1a3cc0;cursor:pointer;touch-action:manipulation}
+.key:active{transform:translateY(4px);box-shadow:0 1px 0 #1a3cc0}.key.alt{background:#8a93b3;box-shadow:0 5px 0 #5b6385}.key.ok{background:#18a35f;box-shadow:0 5px 0 #0d7341}
+</style>
 <main id="v-res" class="wrap band rep" hidden></main>
 
 <style>
@@ -328,6 +385,8 @@ select.inp{width:min(100%,340px)}
 .hbtn{background:none;border:2px solid var(--line);border-radius:999px;min-height:44px;padding:4px 14px;cursor:pointer;font:600 16px Fredoka,system-ui,sans-serif;color:var(--blue)}
 </style>
 <main id="v-help" class="wrap band help" hidden></main>
+<main id="v-album" class="wrap band" hidden></main>
+<main id="v-chrono" class="wrap band" hidden></main>
 
 <style>
 .modal{position:fixed;inset:0;background:rgba(10,15,35,.55);display:grid;place-items:center;padding:16px;z-index:40}
@@ -405,6 +464,7 @@ const V={
 };
 const VBG={0:['être','avoir'],1:['chanter','jouer','manger','commencer'],2:['finir','choisir','grandir'],3:['aller','faire','dire','venir','prendre','pouvoir','voir','vouloir']};
 const TENSE={pres:'présent',fut:'futur',imp:'imparfait',pc:'passé composé'};
+const AU=t=>t==='imp'?"à l'":'au ';
 const GROUP={0:'être / avoir',1:'1er groupe',2:'2e groupe',3:'3e groupe'};
 const FUT=['ai','as','a','ons','ez','ont'],IMP=['ais','ais','ait','ions','iez','aient'];
 const AUX={a:['ai','as','a','avons','avez','ont'],e:['suis','es','est','sommes','êtes','sont']};
@@ -446,8 +506,8 @@ function genConj(pr){
     if(t==='fut'&&v.fut!==verb)return`Au futur, ${verb} change de radical. Pense à « demain, ${pron==="j'"?'je':pron}… ».`;
     return''};
   return{d:'conj',gen:'conj',pr:{verb,tense:t},tags:[TENSE[t],GROUP[v.g]],kind:'conj',pron,lead,accept:forms,diag,
-    prompt:`Conjugue le verbe <span class="hl">${verb}</span> au <b>${TENSE[t]}</b>.`,
-    label:`${verb} au ${TENSE[t]} avec « ${pron==="j'"?'je':pron} »`,
+    prompt:`Conjugue le verbe <span class="hl">${verb}</span> ${AU(t)}<b>${TENSE[t]}</b>.`,
+    label:`${verb} ${AU(t)}${TENSE[t]} avec « ${pron==="j'"?'je':pron} »`,
     expect:(pron==="j'"?"j'":pron+' ')+forms[0],
     hint:TRULE[t]+(v.g===3||v.g===0?` ${cap(verb)} est irrégulier : récite-le dans ta tête.`:` ${cap(verb)} est du ${GROUP[v.g]}.`),
     explain:`${TRULE[t]} ${note}`,draft:false};
@@ -629,6 +689,8 @@ const PBS=[
 
 /* ================= correction ================= */
 function check(q,a){
+  if(q.kind==='map')return checkMap(q,a);
+  if(q.kind==='order')return checkOrder(q,a);
   const empty=a==null||a===''||(Array.isArray(a)&&a.every(x=>x==null||x===''));
   if(q.kind==='multi'){const ok=q.fields.map((f,k)=>parseNum(a?.[k])===f.a);return{s:ok.filter(Boolean).length/q.fields.length,g:empty?'(pas de réponse)':q.fields.map((f,k)=>`${f.l.toLowerCase()} ${a?.[k]||'—'}`).join(', ')}}
   if(empty)return{s:0,g:'(pas de réponse)'};
@@ -641,8 +703,229 @@ function check(q,a){
   return{s:0,g:String(a)};
 }
 
+/* ================= culture : histoire, géographie, sciences ================= */
+DOM.hist={l:'Histoire',s:'Hist.',tip:"Placer les grands repères sur une frise affichée à la maison (Préhistoire, Antiquité, Moyen Âge, Temps modernes, Époque contemporaine) et raconter une anecdote par période."};
+DOM.geog={l:'Géographie',s:'Géo',tip:"Regarder une carte de France ensemble : fleuves, montagnes, grandes villes, outre-mer. Jouer à « Où suis-je ? » en famille."};
+DOM.sci={l:'Sciences',s:'Sci.',tip:"Faire une petite expérience à la maison (glaçon, aimant, ombre au soleil) en demandant d'abord à l'enfant de prédire le résultat."};
+DK.push('hist','geog','sci');
+const PERIODS=['Préhistoire','Antiquité','Moyen Âge','Temps modernes','Époque contemporaine'];
+const FRISE="Préhistoire → Antiquité (à partir de l'écriture) → Moyen Âge (à partir de 476) → Temps modernes (à partir de 1492) → Époque contemporaine (à partir de 1789).";
+/* id, question ou indices, options, bonne réponse, explication, carte {titre, anecdote} */
+const CULT={
+ hist:[
+  {id:'h1',clues:["Je suis une pierre taillée sur les deux faces.","On me tenait dans la main pour couper, gratter ou creuser.","Ceux qui m'utilisaient ne connaissaient pas encore l'écriture."],a:0,x:"C'est un biface, un outil de la Préhistoire. Les humains taillaient le silex en le frappant avec une autre pierre.",t:'Le biface',f:"Certains bifaces ont été taillés il y a plusieurs centaines de milliers d'années."},
+  {id:'h2',clues:["Je suis cachée dans une grotte de Dordogne.","Sur mes parois, on voit des chevaux, des taureaux et des cerfs peints.","Des adolescents m'ont découverte en 1940."],a:0,x:"C'est la grotte de Lascaux, ornée de peintures préhistoriques.",t:'La grotte de Lascaux',f:"Ses peintures ont plus de 17 000 ans. Pour les protéger, on visite aujourd'hui une copie."},
+  {id:'h3',clues:["Je suis une grande pierre dressée vers le ciel.","À Carnac, en Bretagne, des milliers d'entre nous sont alignés.","J'ai été dressé bien avant l'arrivée des Gaulois."],a:0,x:"Les menhirs ont été dressés à la fin de la Préhistoire, au Néolithique.",t:'Les menhirs de Carnac',f:"On compte environ 3 000 menhirs alignés à Carnac."},
+  {id:'h4',clues:["Je suis un pont à trois étages d'arches.","Je transportais de l'eau jusqu'à la ville de Nîmes.","Les Romains m'ont construit."],a:1,x:"C'est le pont du Gard, un aqueduc romain de l'Antiquité.",t:'Le pont du Gard',f:"Cet aqueduc mesure près de 50 mètres de haut, sans un gramme de ciment pour tenir les pierres."},
+  {id:'h5',clues:["Je suis un chef gaulois.","J'ai réuni de nombreux peuples contre Jules César.","En 52 avant J.-C., j'ai dû me rendre à Alésia."],a:1,x:"C'est Vercingétorix. La conquête de la Gaule par les Romains se passe pendant l'Antiquité.",t:'Vercingétorix',f:"Avant Alésia, il avait battu Jules César à Gergovie."},
+  {id:'h6',clues:["J'ai un donjon, des tours et des remparts.","On entre chez moi par un pont-levis.","Le seigneur y vivait et protégeait les paysans."],a:2,x:"Le château fort est typique du Moyen Âge.",t:'Le château fort',f:"Les premiers châteaux forts étaient en bois, construits sur une butte de terre appelée « motte »."},
+  {id:'h7',clues:["Je suis couronné empereur en l'an 800.","Mon empire s'étend sur une grande partie de l'Europe.","On dit que j'ai beaucoup encouragé les écoles."],a:2,x:"C'est Charlemagne, un empereur du Moyen Âge.",t:'Charlemagne',f:"Il a été couronné empereur à Rome, le jour de Noël de l'an 800."},
+  {id:'h8',clues:["Je suis une jeune paysanne de Lorraine.","Pendant la guerre de Cent Ans, je pars aider le roi Charles VII.","En 1429, j'aide à libérer la ville d'Orléans."],a:2,x:"C'est Jeanne d'Arc, à la fin du Moyen Âge.",t:"Jeanne d'Arc",f:"Elle avait environ 17 ans lorsqu'elle a libéré Orléans."},
+  {id:'h9',clues:["Je traverse l'océan Atlantique avec trois navires.","Je pensais arriver aux Indes.","En 1492, j'arrive en Amérique."],a:3,x:"C'est Christophe Colomb. Son voyage de 1492 marque le début des Temps modernes.",t:'Christophe Colomb',f:"Ses trois navires s'appelaient la Santa María, la Pinta et la Niña."},
+  {id:'h10',clues:["Je suis un immense palais près de Paris.","Mes jardins ont des fontaines et un grand canal.","Le roi Louis XIV y installe sa cour."],a:3,x:"C'est le château de Versailles, aux Temps modernes.",t:'Le château de Versailles',f:"Sa galerie des Glaces compte 357 miroirs."},
+  {id:'h11',clues:["Je suis un artiste et inventeur italien.","J'ai peint La Joconde.","Le roi François Ier m'a invité en France."],a:3,x:"C'est Léonard de Vinci, un grand artiste de la Renaissance, au début des Temps modernes.",t:'Léonard de Vinci',f:"Il a dessiné des machines volantes plus de 400 ans avant les premiers avions."},
+  {id:'h12',clues:["Je suis une forteresse qui servait de prison à Paris.","Le peuple m'attaque le 14 juillet 1789.","Ce jour marque le début de la Révolution française."],a:4,x:"C'est la Bastille. La Révolution de 1789 ouvre l'Époque contemporaine.",t:'La prise de la Bastille',f:"Le 14 juillet est devenu la fête nationale française en 1880."},
+  {id:'h13',clues:["Je suis un général devenu empereur des Français.","J'ai été sacré en 1804 à Notre-Dame de Paris.","J'ai fait écrire le Code civil."],a:4,x:"C'est Napoléon Bonaparte, au début de l'Époque contemporaine.",t:'Napoléon Bonaparte',f:"C'est lui qui a créé les lycées, en 1802."},
+  {id:'h14',clues:["Je suis construite en fer.","On m'a bâtie pour l'Exposition universelle de 1889.","Je mesure environ 330 mètres."],a:4,x:"C'est la tour Eiffel, construite à l'Époque contemporaine.",t:'La tour Eiffel',f:"Elle ne devait rester debout que 20 ans !"},
+  {id:'h15',clues:["Je roule sur des rails.","J'avance grâce à la vapeur produite en brûlant du charbon.","Au XIXe siècle, je transforme les voyages."],a:4,x:"C'est la locomotive à vapeur, au XIXe siècle, pendant l'Époque contemporaine.",t:'La locomotive à vapeur',f:"Les premières lignes de chemin de fer françaises sont apparues dans les années 1820."},
+  {id:'h16',q:"Quelle période vient juste après l'Antiquité ?",o:['Le Moyen Âge','La Préhistoire','Les Temps modernes','L\'Époque contemporaine'],a:0,x:"L'ordre est : Préhistoire, Antiquité, Moyen Âge, Temps modernes, Époque contemporaine.",t:'La frise du temps',f:"Le Moyen Âge a duré environ 1 000 ans, de 476 à 1492."},
+  {id:'h17',q:"Comment surnommait-on le roi Louis XIV ?",o:['Le Roi-Soleil','Le Roi-Lion','Le Bon Roi','Le Roi des Francs'],a:0,x:"Louis XIV avait choisi le Soleil comme emblème : on l'appelait le Roi-Soleil.",t:'Louis XIV',f:"Il a régné 72 ans : c'est le plus long règne de l'histoire de France."},
+  {id:'h18',q:"Quel peuple vivait en Gaule avant la conquête romaine ?",o:['Les Gaulois','Les Vikings','Les Égyptiens','Les Grecs'],a:0,x:"La Gaule était peuplée par les Gaulois, organisés en nombreux peuples, avant la conquête par Jules César.",t:'Les Gaulois',f:"Les Gaulois étaient d'excellents artisans : on leur attribue l'invention du tonneau en bois."},
+  {id:'h19',q:"Vers 1450, qui met au point l'imprimerie à caractères mobiles en Europe ?",o:['Gutenberg','Napoléon','Charlemagne','Louis XIV'],a:0,x:"Gutenberg a inventé une presse qui permet d'imprimer des livres bien plus vite qu'en les recopiant à la main.",t:"L'imprimerie",f:"Avant l'imprimerie, des moines recopiaient les livres à la main : un seul livre pouvait demander des mois."},
+  {id:'h20',q:"Quel symbole de la République française est une femme coiffée d'un bonnet phrygien ?",o:['Marianne','Jeanne d\'Arc','La Joconde','Athéna'],a:0,x:"Marianne représente la République française. On la trouve dans les mairies, sur les timbres et les pièces.",t:'Marianne',f:"La devise de la République est « Liberté, Égalité, Fraternité »."}
+ ],
+ geog:[
+  {id:'g1',clues:["Je suis le plus haut sommet de France.","Je suis dans les Alpes, couvert de neige toute l'année.","Je mesure plus de 4 800 mètres."],o:['Le mont Blanc','Le puy de Dôme','Le mont Ventoux','Le Vignemale'],a:0,x:"Le mont Blanc, dans les Alpes, est le plus haut sommet de France.",t:'Le mont Blanc',f:"Il mesure environ 4 806 m, et sa hauteur change un peu selon l'épaisseur de neige."},
+  {id:'g2',clues:["Je suis un fleuve.","Je suis le plus long fleuve de France.","De nombreux châteaux de la Renaissance ont été construits sur mes bords."],o:['La Loire','La Seine','Le Rhône','La Garonne'],a:0,x:"La Loire est le plus long fleuve de France. Ses châteaux sont célèbres (Chambord, Chenonceau…).",t:'La Loire',f:"Elle mesure environ 1 000 km, de l'Ardèche jusqu'à l'océan Atlantique."},
+  {id:'g3',clues:["Je suis un fleuve.","Je traverse Paris.","Je me jette dans la Manche, au Havre."],o:['La Seine','La Loire','Le Rhin','La Garonne'],a:0,x:"La Seine traverse Paris puis rejoint la Manche.",t:'La Seine',f:"À Paris, plus de 30 ponts traversent la Seine."},
+  {id:'g4',clues:["Je prends ma source dans un glacier, en Suisse.","Je traverse la ville de Lyon.","Je me jette dans la Méditerranée en formant la Camargue."],o:['Le Rhône','La Seine','La Loire','La Garonne'],a:0,x:"Le Rhône descend des Alpes suisses, traverse Lyon et rejoint la Méditerranée.",t:'Le Rhône',f:"C'est le fleuve de France qui transporte le plus d'eau."},
+  {id:'g5',clues:["Je suis une grande ville au bord de la Méditerranée.","Mon port est l'un des plus importants de France.","La basilique Notre-Dame-de-la-Garde veille sur moi."],o:['Marseille','Bordeaux','Lille','Brest'],a:0,x:"Marseille est la grande ville portuaire de la Méditerranée.",t:'Marseille',f:"Fondée par des Grecs il y a environ 2 600 ans, elle est souvent appelée la plus ancienne ville de France."},
+  {id:'g6',clues:["Je suis une région entourée de mer sur trois côtés.","On y trouve beaucoup de phares… et de crêpes !","Ma capitale régionale est Rennes."],o:['La Bretagne','La Normandie','L\'Occitanie','Le Grand Est'],a:0,x:"La Bretagne est une péninsule à l'ouest de la France, avec Rennes pour capitale régionale.",t:'La Bretagne',f:"La Bretagne a plus de 2 700 km de côtes."},
+  {id:'g7',clues:["Je suis une île de l'océan Indien.","Je suis un département français d'outre-mer.","Mon volcan, le piton de la Fournaise, est très actif."],o:['La Réunion','La Martinique','La Corse','La Guadeloupe'],a:0,x:"La Réunion est une île française de l'océan Indien.",t:'La Réunion',f:"Le piton de la Fournaise est l'un des volcans les plus actifs du monde."},
+  {id:'g8',clues:["Je suis une région de montagnes très anciennes, au centre de la France.","On y trouve d'anciens volcans, comme le puy de Dôme.","La Loire y prend sa source."],o:['Le Massif central','Les Alpes','Les Pyrénées','Le Jura'],a:0,x:"Le Massif central occupe le centre de la France, avec de nombreux volcans endormis.",t:'Le Massif central',f:"La chaîne des Puys compte environ 80 volcans endormis."},
+  {id:'g9',clues:["Je suis une chaîne de montagnes.","Je sépare la France de l'Espagne.","On y trouve le cirque de Gavarnie."],o:['Les Pyrénées','Les Alpes','Les Vosges','Le Jura'],a:0,x:"Les Pyrénées forment la frontière entre la France et l'Espagne.",t:'Les Pyrénées',f:"Le petit pays d'Andorre se trouve au cœur des Pyrénées."},
+  {id:'g10',clues:["Je suis une ville de l'est de la France, près de l'Allemagne.","Le Parlement européen se réunit chez moi.","Ma cathédrale est en grès rose."],o:['Strasbourg','Lyon','Nantes','Toulouse'],a:0,x:"Strasbourg, en Alsace, accueille le Parlement européen.",t:'Strasbourg',f:"Sa cathédrale a été le plus haut bâtiment du monde pendant plus de 200 ans."},
+  {id:'g11',clues:["Je suis un territoire français d'Amérique du Sud.","La forêt amazonienne me couvre en grande partie.","Des fusées décollent de chez moi, à Kourou."],o:['La Guyane','La Réunion','Mayotte','La Martinique'],a:0,x:"La Guyane est un territoire français en Amérique du Sud.",t:'La Guyane',f:"C'est la plus grande région française : environ 84 000 km²."},
+  {id:'g12',clues:["Je borde la côte ouest de la France.","Christophe Colomb m'a traversé en 1492.","Je suis le deuxième plus grand océan du monde."],o:["L'océan Atlantique","L'océan Pacifique","L'océan Indien","L'océan Arctique"],a:0,x:"L'océan Atlantique borde la France à l'ouest.",t:"L'océan Atlantique",f:"Il sépare l'Europe et l'Afrique de l'Amérique."},
+  {id:'g13',q:"Combien de régions compte la France métropolitaine ?",o:['13','18','22','101'],a:0,x:"La France métropolitaine compte 13 régions. Avec les 5 régions d'outre-mer, cela fait 18 régions. Il y a aussi 101 départements.",t:'Les régions de France',f:"Le nombre de régions est passé de 22 à 13 en 2016."},
+  {id:'g14',q:"Quelle mer borde le sud de la France ?",o:['La Méditerranée','La Manche','La mer du Nord','La mer Baltique'],a:0,x:"Au sud, la France est bordée par la mer Méditerranée.",t:'La Méditerranée',f:"Elle est presque fermée : elle ne communique avec l'océan que par le détroit de Gibraltar."},
+  {id:'g15',q:"Sur une carte, où se trouve généralement le nord ?",o:['En haut','En bas','À gauche','À droite'],a:0,x:"Par convention, le nord est en haut des cartes. La rose des vents l'indique.",t:'La rose des vents',f:"Pour retenir l'ordre des points cardinaux dans le sens des aiguilles d'une montre : Nord, Est, Sud, Ouest."},
+  {id:'g16',q:"Sur quel continent se trouve la France métropolitaine ?",o:["L'Europe","L'Afrique","L'Asie","L'Amérique"],a:0,x:"La France métropolitaine est en Europe. Certains territoires d'outre-mer sont sur d'autres continents.",t:'Les continents',f:"Grâce à l'outre-mer, il fait jour quelque part en France à toute heure."}
+ ],
+ sci:[
+  {id:'s1',q:"Prédis : on pose un glaçon dans un verre, au soleil. Que va-t-il se passer ?",o:['Il fond et devient de l\'eau liquide','Il devient plus gros','Il disparaît sans laisser d\'eau','Il reste pareil'],a:0,x:"À la chaleur, la glace (solide) fond et devient de l'eau liquide : c'est la fusion.",t:'La fusion',f:"La glace fond à 0 °C."},
+  {id:'s2',q:"Prédis : on chauffe une casserole d'eau jusqu'à 100 °C. Que se passe-t-il ?",o:["L'eau bout et se transforme en vapeur","L'eau devient de la glace","L'eau change de couleur","Il ne se passe rien"],a:0,x:"À 100 °C, l'eau bout : elle passe de l'état liquide à l'état gazeux (vapeur d'eau). C'est l'ébullition.",t:"L'ébullition",f:"En haut du mont Blanc, l'eau bout vers 85 °C seulement."},
+  {id:'s3',q:"Prédis : on pose une bille en acier et une balle de ping-pong dans l'eau. Que se passe-t-il ?",o:['La bille coule, la balle flotte','Les deux coulent','Les deux flottent','La bille flotte, la balle coule'],a:0,x:"La bille est lourde pour sa taille : elle coule. La balle est remplie d'air, très légère pour sa taille : elle flotte.",t:'Flotter ou couler',f:"Un énorme paquebot flotte, car sa coque contient beaucoup d'air."},
+  {id:'s4',q:"Prédis : à quel moment de la journée ton ombre est-elle la plus courte ?",o:['Vers midi','Le matin','Le soir','Elle est toujours pareille'],a:0,x:"Vers midi, le Soleil est au plus haut dans le ciel : l'ombre est la plus courte.",t:'Les ombres',f:"Le matin et le soir, quand le Soleil est bas, les ombres deviennent très longues."},
+  {id:'s5',q:"Quelle est la planète la plus proche du Soleil ?",o:['Mercure','La Terre','Mars','Jupiter'],a:0,x:"L'ordre des planètes à partir du Soleil : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune.",t:'Mercure',f:"Une année sur Mercure dure seulement 88 jours terrestres."},
+  {id:'s6',q:"En combien de temps environ la Terre fait-elle le tour du Soleil ?",o:['Un an (365 jours)','Un jour','Un mois','Une semaine'],a:0,x:"La Terre tourne autour du Soleil en un an, environ 365 jours et un quart.",t:'La Terre et le Soleil',f:"Tous les 4 ans, on ajoute un 29 février pour rattraper ce quart de jour."},
+  {id:'s7',q:"Pourquoi y a-t-il le jour et la nuit ?",o:['Parce que la Terre tourne sur elle-même','Parce que le Soleil tourne autour de la Terre','Parce que les nuages cachent le Soleil','Parce que le Soleil s\'éteint la nuit'],a:0,x:"La Terre tourne sur elle-même en 24 heures environ. La moitié tournée vers le Soleil est dans le jour, l'autre dans la nuit.",t:'Le jour et la nuit',f:"Pendant que tu dors, il fait jour de l'autre côté de la Terre."},
+  {id:'s8',q:"Prédis : dans un pré, si tous les renards disparaissaient, que deviendraient les lapins ?",o:['Ils deviendraient beaucoup plus nombreux','Ils disparaîtraient aussi','Ils resteraient aussi nombreux','Ils deviendraient carnivores'],a:0,x:"Le renard mange le lapin. Sans prédateur, les lapins se multiplient… jusqu'à manquer d'herbe ! C'est une chaîne alimentaire.",t:'Les chaînes alimentaires',f:"Dans une chaîne alimentaire, les plantes sont toujours au début : elles fabriquent leur nourriture grâce au Soleil."},
+  {id:'s9',q:"Prédis : une plante reste deux semaines dans un placard fermé, sans lumière. Que va-t-il lui arriver ?",o:['Elle jaunit et s\'affaiblit','Elle pousse plus vite','Elle change de couleur en bleu','Rien du tout'],a:0,x:"Une plante a besoin de lumière pour fabriquer sa nourriture. Dans le noir, elle s'affaiblit et jaunit.",t:'La lumière et les plantes',f:"Ce mécanisme s'appelle la photosynthèse : les feuilles transforment la lumière en nourriture."},
+  {id:'s10',q:"Prédis : lequel de ces objets un aimant va-t-il attirer ?",o:['Un trombone en fer','Un crayon en bois','Un gobelet en plastique','Une feuille de papier'],a:0,x:"Un aimant attire le fer et certains autres métaux, mais pas le bois, le plastique ou le papier.",t:"L'aimant",f:"La Terre est elle-même un énorme aimant : c'est pour cela que l'aiguille d'une boussole indique le nord."},
+  {id:'s11',q:"Prédis : on relie une pile à une ampoule avec un seul fil. L'ampoule s'allume-t-elle ?",o:['Non, il faut une boucle complète (circuit fermé)','Oui, un fil suffit','Oui, mais seulement la nuit','Non, il faut de l\'eau'],a:0,x:"L'électricité doit faire une boucle : de la pile à l'ampoule, puis de l'ampoule à la pile. Avec un seul fil, le circuit est ouvert.",t:'Le circuit électrique',f:"Un interrupteur sert justement à ouvrir ou fermer le circuit."},
+  {id:'s12',q:"La chauve-souris est…",o:['Un mammifère','Un oiseau','Un insecte','Un reptile'],a:0,x:"La chauve-souris a des poils et allaite ses petits : c'est un mammifère.",t:'La chauve-souris',f:"C'est le seul mammifère capable de vraiment voler."},
+  {id:'s13',q:"Combien d'os environ compte le squelette d'un adulte ?",o:['206','12','50','1 000'],a:0,x:"Le squelette d'un adulte compte environ 206 os. Un bébé en a davantage : certains se soudent en grandissant.",t:'Le squelette',f:"Le plus petit os du corps, l'étrier, est dans l'oreille et mesure environ 3 mm."},
+  {id:'s14',q:"Comment respirent les poissons ?",o:["Avec leurs branchies, qui prennent l'oxygène dans l'eau","Avec des poumons, en remontant à la surface","Par la peau uniquement","Ils ne respirent pas"],a:0,x:"Les poissons respirent avec des branchies, qui récupèrent l'oxygène dissous dans l'eau.",t:'La respiration des poissons',f:"Les baleines et les dauphins, eux, ont des poumons : ils doivent remonter respirer à la surface."},
+  {id:'s15',q:"Quel matériau laisse le mieux passer l'électricité ?",o:['Le cuivre','Le bois','Le plastique','Le verre'],a:0,x:"Le cuivre est un très bon conducteur. Le bois, le plastique et le verre sont des isolants.",t:'Conducteurs et isolants',f:"Les fils électriques sont en cuivre, entourés de plastique qui nous protège."},
+  {id:'s16',q:"Où se trouve la plus grande partie de l'eau douce sur Terre ?",o:['Dans les glaciers et les calottes glaciaires','Dans les rivières','Dans les lacs','Dans les nuages'],a:0,x:"Environ deux tiers de l'eau douce de la planète sont gelés dans les glaciers et les calottes glaciaires.",t:"L'eau douce",f:"Presque toute l'eau de la Terre est salée : l'eau douce en représente seulement environ 3 %."}
+ ]
+};
+const CULT_HINT={hist:"Repère les mots importants (Romains, roi, château, Révolution…) et pense à la frise : "+FRISE,
+  geog:"Pense à la carte de France : montagnes, fleuves, mers et territoires d'outre-mer. Lis chaque indice comme un détective.",
+  sci:"Imagine l'expérience dans ta tête, ou pense à ce que tu as déjà vu dans la vie de tous les jours."};
+const CARD_INDEX={};for(const d of ['hist','geog','sci'])for(const it of CULT[d])CARD_INDEX[it.id]={id:it.id,cat:d,t:it.t,f:it.f};
+const CARD_TOTAL=Object.keys(CARD_INDEX).length;
+let OWNED=new Set(),BUILD_USED=[];
+function genCult(d,pr){
+  const bank=CULT[d];let it=pr?.id&&bank.find(x=>x.id===pr.id);
+  if(!it){const used=new Set(BUILD_USED);const fresh=bank.filter(x=>!OWNED.has(x.id)&&!used.has(x.id)),pool=fresh.length&&Math.random()<.75?fresh:bank.filter(x=>!used.has(x.id));it=pick(pool.length?pool:bank)}
+  BUILD_USED.push(it.id);
+  let opts=it.o||PERIODS,ans=it.a;
+  if(it.o){const ord=shuffle(opts.map((o,k)=>k));opts=ord.map(k=>it.o[k]);ans=ord.indexOf(it.a)}
+  const detective=!!it.clues;
+  const prompt=detective?(d==='hist'?"Détective du temps : à quelle période appartient ce mystère ?":"Où suis-je ? Lis les indices et trouve la réponse."):it.q;
+  return{d,gen:d,pr:{id:it.id},kind:'mcq',options:opts,answer:ans,conf:true,clues:it.clues||null,card:CARD_INDEX[it.id],
+    prompt,visual:'',label:detective?`${d==='hist'?'Détective du temps':'Où suis-je ?'} : ${it.t}`:it.q,expect:opts[ans],
+    hint:CULT_HINT[d],diag:k=>`Tu as choisi « ${opts[k]} ». ${detective?'Relis les indices un par un : lequel ne colle pas avec ta réponse ?':'Relis bien la question et élimine les réponses impossibles.'}`,
+    explain:it.x+(d==='hist'&&detective?` Repère : ${FRISE}`:''),tags:[detective?(d==='hist'?'détective du temps':'où suis-je ?'):'culture'],draft:false};
+}
+GENS.hist=pr=>genCult('hist',pr);GENS.geog=pr=>genCult('geog',pr);GENS.sci=pr=>genCult('sci',pr);
+
+/* ================= Le prof, c'est toi ================= */
+function mutateConj(t,p,f){
+  const R={pres:[[/s$/,''],[/[sx]$/,''],[/e$/,'es'],[/ons$/,'ont'],[/ez$/,'é'],[/ent$/,'e']],fut:[[/ai$/,'ais'],[/as$/,'a'],[/a$/,'as'],[/ons$/,'ont'],[/ez$/,'é'],[/ont$/,'ons']],imp:[[/ais$/,'ait'],[/ais$/,'ait'],[/ait$/,'ais'],[/ions$/,'iont'],[/iez$/,'ié'],[/aient$/,'ait']]}[t][p];
+  if(t==='pres'&&p===0&&!/s$/.test(f))return f+'s';
+  if(t==='pres'&&p===2){if(/e$/.test(f))return f+'s';if(/t$/.test(f))return f.slice(0,-1);if(/d$/.test(f))return f.slice(0,-1)+'t';return f+'t'}
+  if(t==='pres'&&p===5&&/ont$/.test(f))return f.replace(/ont$/,'ons');
+  const m=f.replace(R[0],R[1]);return m!==f?m:null;
+}
+GENS.prof=pr=>{
+  const type=pr?.type||pick(['mul','conj','orth','conj']);
+  const base={gen:'prof',pr:{type},kind:'mcq',chip:"Le prof, c'est toi",tags:["Le prof, c'est toi"],draft:false,conf:false};
+  if(type==='mul'){const a=rnd(123,489);let b=rnd(13,39);if(b%10===0)b++;const u=b%10,d=b-u,err=rnd(1,3);
+    let l1=a*u,l2=a*d,tot=l1+l2;if(err===1){l1=a*u+10;tot=l1+l2}if(err===2){l2=a*d/10;tot=l1+l2}if(err===3){tot=a*b+pick([100,-100,10])}
+    const lines=[`Ligne 1 : ${fmt(a)} × ${u} = ${fmt(l1)}`,`Ligne 2 : ${fmt(a)} × ${d} = ${fmt(l2)}`,`Ligne 3 : ${fmt(l1)} + ${fmt(l2)} = ${fmt(tot)}`];
+    const why=err===1?`${fmt(a)} × ${u} = ${fmt(a*u)}, pas ${fmt(l1)} : Plume a ajouté une retenue en trop.`:err===2?`${fmt(a)} × ${d} = ${fmt(a*d)} : Plume a oublié le 0 de décalage.`:`L'addition finale est fausse : ${fmt(l1)} + ${fmt(l2)} = ${fmt(l1+l2)}.`;
+    return{...base,d:'mul',options:lines,answer:err-1,prompt:`Plume a calculé ${fmt(a)} × ${b}. Touche la ligne où il s'est trompé.`,visual:op(`${fmt(a)} × ${b}`),label:`Erreur de Plume dans ${fmt(a)} × ${b}`,expect:lines[err-1],
+      hint:"Refais chaque ligne au brouillon, une par une, et compare avec celle de Plume.",diag:k=>`La ligne ${k+1} est juste. Vérifie les autres lignes au brouillon.`,explain:`${why} Le bon résultat est ${fmt(a)} × ${b} = <b>${fmt(a*b)}</b>.`,draft:true}}
+  if(type==='conj'){
+    for(let guard=0;guard<30;guard++){const g=pick([1,2,3]),verb=pick(VBG[g]),t=pick(['pres','fut','imp']),p=rnd(0,5);
+      const forms=[0,1,2,3,4,5].map(k=>conjForms(verb,t,k,false)[0]);const wrong=mutateConj(t,p,forms[p]);if(!wrong||wrong===forms[p])continue;
+      const prons=['je','tu','il','nous','vous','ils'];const lab=(k,f)=>(k===0&&/^[aeiouéèêh]/.test(f)?"j'":prons[k]+' ')+f;
+      const lines=forms.map((f,k)=>lab(k,k===p?wrong:f));
+      return{...base,d:'conj',options:lines,answer:p,prompt:`Plume a conjugué « ${verb} » ${AU(t)}${TENSE[t]}. Touche la ligne où il s'est trompé.`,visual:'',label:`Erreur de Plume : ${verb} ${AU(t)}${TENSE[t]}`,expect:lines[p],
+        hint:TRULE[t],diag:k=>`« ${lines[k]} » est juste. Regarde bien chaque terminaison, surtout celle qui correspond à son pronom.`,explain:`Il fallait écrire « ${lab(p,forms[p])} ». ${TRULE[t]}`}}}
+  const picks=[];const keys=new Set();for(const it of shuffle(ORTB)){if(!keys.has(it[3])){keys.add(it[3]);picks.push(it)}if(picks.length===3)break}
+  const w=rnd(0,2);const lines=picks.map((it,k)=>it[0].replace('___',k===w?it[1][1-it[2]]:it[1][it[2]]));const it=picks[w];
+  return{...base,d:'orth',options:lines,answer:w,prompt:"Plume a écrit trois phrases. Touche celle où il s'est trompé.",visual:'',label:`Erreur de Plume : ${it[3]}`,expect:lines[w],
+    hint:"Pour chaque mot qui sonne pareil, essaie le truc du remplacement (avait, était, étaient, avaient, mon, mes).",diag:k=>`La phrase « ${lines[k]} » est juste. Essaie le truc du remplacement sur les autres.`,
+    explain:`Il fallait écrire « ${it[0].replace('___',it[1][it[2]])} ». ${ORTX[it[3]][0]} ${ORTX[it[3]][1]}`};
+};
+
+/* ================= cartes ================= */
+const CARD_ICON={
+  hist:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 34 V16 h5 v4 h4 v-4 h10 v4 h4 v-4 h5 v18 Z" fill="#fff" stroke="#1b2240" stroke-width="2" stroke-linejoin="round"/><rect x="16" y="24" width="8" height="10" rx="4" fill="#1b2240"/><path d="M20 4 v10 M20 4 l8 3 -8 3" stroke="#1b2240" stroke-width="2" fill="#ffd23f"/></svg>',
+  geog:'<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="30" cy="10" r="5" fill="#ffd23f" stroke="#1b2240" stroke-width="2"/><path d="M3 34 L15 14 L22 24 L27 18 L37 34 Z" fill="#fff" stroke="#1b2240" stroke-width="2" stroke-linejoin="round"/><path d="M12 19 L15 14 L18 19 Z" fill="#9cc7ff"/></svg>',
+  sci:'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M15 4 h10 M17 4 v11 L7 33 a2 2 0 0 0 2 3 h22 a2 2 0 0 0 2 -3 L23 15 V4" fill="#fff" stroke="#1b2240" stroke-width="2" stroke-linejoin="round"/><path d="M11 27 h18 l3 6 H8 Z" fill="#7fe0b0"/><circle cx="18" cy="23" r="2" fill="#7fe0b0"/></svg>'
+};
+const tcard=(c,owned,isNew)=>owned?`<div class="tcard${isNew?' new':''}" style="${dc(c.cat)}"><div class="tchead">${CARD_ICON[c.cat]}<span>${DOM[c.cat].l}</span></div><b>${c.t}</b><p>${c.f}</p></div>`
+  :`<div class="tcard lock" style="${dc(c.cat)}"><div class="tchead">${CARD_ICON[c.cat]}<span>${DOM[c.cat].l}</span></div><b>? ? ?</b><p>Carte à découvrir en répondant juste à une question de ${DOM[c.cat].l.toLowerCase()}.</p></div>`;
+/* ================= étape 2 : carte de France ================= */
+const MK=40,LON0=-5.4,LAT0=51.4,CSL=0.688,KM=111/MK;
+const proj=(lat,lon)=>[(lon-LON0)*CSL*MK+10,(LAT0-lat)*MK+10];
+const FR=[[51.09,2.55],[50.75,3.2],[50.3,4.1],[50.1,4.85],[49.55,5.85],[49.45,6.4],[49.15,7],[49.05,7.9],[48.97,8.2],[48.6,7.8],[48,7.6],[47.6,7.55],[47.45,7],[47.2,6.95],[46.55,6.15],[46.2,6.1],[46.4,6.6],[46.15,6.85],[45.83,6.9],[45.1,7.1],[44.4,6.9],[44.1,7.65],[43.78,7.5],[43.55,7],[43.08,5.9],[43.3,5.35],[43.35,4.5],[43.45,3.7],[43.2,3.2],[42.8,3.05],[42.45,3.15],[42.5,2.6],[42.6,1.4],[42.8,0.7],[42.85,-0.3],[43,-1],[43.35,-1.78],[43.5,-1.5],[44.65,-1.2],[45.6,-1.1],[46.2,-1.2],[46.8,-2.1],[47.2,-2.2],[47.5,-2.8],[47.75,-3.4],[47.85,-4.2],[48,-4.7],[48.35,-4.75],[48.65,-4.4],[48.75,-3.5],[48.65,-2],[48.65,-1.55],[48.85,-1.6],[49.7,-1.95],[49.65,-1.25],[49.35,-1.1],[49.35,-0.4],[49.5,0.1],[49.95,1.1],[50.2,1.55],[50.7,1.6],[50.95,1.85]];
+const CORSE=[[43,9.4],[42.7,9.45],[42,9.55],[41.4,9.2],[41.65,8.8],[41.9,8.6],[42.4,8.6],[42.65,8.95],[42.95,9.3]];
+const pathOf=pts=>'M'+pts.map(p=>proj(p[0],p[1]).map(v=>v.toFixed(1)).join(',')).join('L')+'Z';
+const MAP_T=[
+ {id:'paris',n:'Paris',k:'la ville de',pts:[[48.86,2.35]],tol:55,h:"Paris est au nord de la France, sur la Seine."},
+ {id:'marseille',n:'Marseille',k:'la ville de',pts:[[43.3,5.37]],tol:55,h:"Marseille est au bord de la Méditerranée, à l'est du delta du Rhône."},
+ {id:'lyon',n:'Lyon',k:'la ville de',pts:[[45.76,4.84]],tol:60,h:"Lyon est sur le Rhône, entre le Massif central et les Alpes."},
+ {id:'toulouse',n:'Toulouse',k:'la ville de',pts:[[43.6,1.44]],tol:60,h:"Toulouse est dans le sud-ouest, au nord des Pyrénées."},
+ {id:'bordeaux',n:'Bordeaux',k:'la ville de',pts:[[44.84,-0.58]],tol:60,h:"Bordeaux est dans le sud-ouest, près de l'océan Atlantique."},
+ {id:'lille',n:'Lille',k:'la ville de',pts:[[50.63,3.06]],tol:55,h:"Lille est tout au nord, près de la Belgique."},
+ {id:'strasbourg',n:'Strasbourg',k:'la ville de',pts:[[48.58,7.75]],tol:55,h:"Strasbourg est à l'est, au bord du Rhin, près de l'Allemagne."},
+ {id:'nantes',n:'Nantes',k:'la ville de',pts:[[47.22,-1.55]],tol:60,h:"Nantes est à l'ouest, sur la Loire, près de l'Atlantique."},
+ {id:'brest',n:'Brest',k:'la ville de',pts:[[48.39,-4.49]],tol:55,h:"Brest est tout au bout de la Bretagne, à l'ouest."},
+ {id:'nice',n:'Nice',k:'la ville de',pts:[[43.7,7.27]],tol:55,h:"Nice est au sud-est, sur la Méditerranée, près de l'Italie."},
+ {id:'clermont',n:'Clermont-Ferrand',k:'la ville de',pts:[[45.78,3.08]],tol:60,h:"Clermont-Ferrand est au centre de la France, au cœur du Massif central."},
+ {id:'ajaccio',n:'Ajaccio',k:'la ville d\'',pts:[[41.93,8.74]],tol:45,h:"Ajaccio est en Corse, l'île au sud-est de la France."},
+ {id:'alpes',n:'les Alpes',k:'',pts:[[45.3,6.6],[44.4,6.6],[46,6.7]],tol:80,h:"Les Alpes sont à l'est, à la frontière avec la Suisse et l'Italie."},
+ {id:'pyrenees',n:'les Pyrénées',k:'',pts:[[42.8,-0.5],[42.75,0.8],[42.6,2.2]],tol:70,h:"Les Pyrénées sont au sud, à la frontière avec l'Espagne."},
+ {id:'mc',n:'le Massif central',k:'',pts:[[45.3,2.9],[44.6,3.4]],tol:90,h:"Le Massif central est au centre-sud de la France."},
+ {id:'vosges',n:'les Vosges',k:'',pts:[[48.1,6.95]],tol:70,h:"Les Vosges sont au nord-est, près de l'Alsace."},
+ {id:'manche',n:'la Manche',k:'',pts:[[49.9,-2.6],[50.2,0],[49.9,-1]],tol:90,h:"La Manche est la mer au nord-ouest, entre la France et l'Angleterre."},
+ {id:'atlantique',n:'l\'océan Atlantique',k:'',pts:[[46.5,-3.5],[45,-2.6],[47.6,-4.5],[44,-2.3]],tol:110,h:"L'océan Atlantique borde toute la côte ouest."},
+ {id:'mediterranee',n:'la mer Méditerranée',k:'',pts:[[42.7,5],[42.4,4],[43,6.8]],tol:100,h:"La Méditerranée borde le sud-est de la France."}
+];
+const DIRS=['au nord','au nord-est',"à l'est",'au sud-est','au sud','au sud-ouest',"à l'ouest",'au nord-ouest'];
+function mapNearest(t,a){let best=null;for(const p of t.pts){const[x,y]=proj(p[0],p[1]),d=Math.hypot(a.x-x,a.y-y)*KM;if(!best||d<best.d)best={d,x,y}}return best}
+function genMap(pr){
+  const t=(pr?.map&&MAP_T.find(m=>m.id===pr.map))||pick(MAP_T.filter(m=>!BUILD_USED.includes('map:'+m.id)));BUILD_USED.push('map:'+t.id);
+  const what=t.k?`${t.k}${t.k.endsWith("'")?'':' '}${t.n}`:t.n;
+  return{d:'geog',gen:'geog',pr:{map:t.id},kind:'map',target:t,tags:['carte de France'],conf:false,
+    prompt:`Sur la carte, pose ton pion sur ${what}.`,visual:'',label:`Carte : situer ${t.n}`,expect:`${t.n} (point vert sur la carte)`,
+    hint:t.h,diag:a=>{if(!a)return'Touche la carte pour poser ton pion.';const b=mapNearest(t,a),ang=Math.atan2(-(b.y-a.y),b.x-a.x),k=((Math.round((Math.PI/2-ang)/(Math.PI/4))%8)+8)%8;return`Ton pion est à environ ${Math.round(b.d/10)*10} km. Cherche un peu plus ${DIRS[k]}. ${t.h}`},
+    explain:`${cap(t.n)} : le point vert sur la carte. ${t.h}`,draft:false};
+}
+function mapSVG(q,i){const t=q.target,[px,py]=proj(48.86,2.35);
+  const lab=(txt,lat,lon)=>{const[x,y]=proj(lat,lon);return`<text x="${x}" y="${y}" text-anchor="middle" font-size="11" fill="#6b7393" font-style="italic">${txt}</text>`};
+  return`<div class="mapbox"><svg class="fmap" data-i="${i}" viewBox="0 0 436 424" role="img" aria-label="Carte de France à toucher"><rect width="436" height="424" rx="18" fill="#d6ecff"/>
+    <path d="${pathOf(FR)}" fill="#fff3c4" stroke="#1b2240" stroke-width="2" stroke-linejoin="round"/><path d="${pathOf(CORSE)}" fill="#fff3c4" stroke="#1b2240" stroke-width="2"/>
+    ${lab('Espagne',42.1,-1.6)}${lab('Italie',44.6,8.9)}${lab('Allemagne',49.9,8.7)}${lab('Belgique',50.95,4.4)}${lab('Suisse',46.95,7.9)}${lab('Royaume-Uni',51.2,-0.8)}
+    ${t.id==='paris'?'':`<circle cx="${px}" cy="${py}" r="4" fill="#1b2240"/><text x="${px+7}" y="${py-6}" font-size="12" font-weight="700" fill="#1b2240">Paris</text>`}
+    <g class="pins"></g></svg></div><p class="small" style="margin:6px 0 0">Touche la carte pour poser ton pion. Tu peux le déplacer avant de vérifier.</p>`}
+function checkMap(q,a){if(!a||a.x==null)return{s:0,g:'(pas de réponse)'};const b=mapNearest(q.target,a);return{s:b.d<=q.target.tol?1:0,g:`pion posé à environ ${Math.round(b.d/10)*10} km`}}
+function mapReveal(el,q){const g=el.querySelector('.pins');if(!g||g.querySelector('.truth'))return;const p=q.target.pts[0],[x,y]=proj(p[0],p[1]);
+  g.insertAdjacentHTML('afterbegin',`<g class="truth"><circle cx="${x}" cy="${y}" r="${q.target.tol/KM}" fill="#18a35f" fill-opacity=".18" stroke="#18a35f" stroke-dasharray="4 3"/><circle cx="${x}" cy="${y}" r="7" fill="#18a35f" stroke="#fff" stroke-width="2"/><text x="${x}" y="${y-12}" text-anchor="middle" font-size="13" font-weight="700" fill="#0d7341">${q.target.n}</text></g>`)}
+
+/* ================= étape 2 : frise chronologique ================= */
+const EVENTS=[
+ {t:"Peintures de la grotte de Lascaux",y:-17000,yl:"vers 17 000 av. J.-C."},{t:"Défaite de Vercingétorix à Alésia",y:-52,yl:"52 av. J.-C."},
+ {t:"Construction du pont du Gard par les Romains",y:50,yl:"vers 50 ap. J.-C."},{t:"Charlemagne couronné empereur",y:800,yl:"800"},
+ {t:"Jeanne d'Arc libère Orléans",y:1429,yl:"1429"},{t:"Christophe Colomb arrive en Amérique",y:1492,yl:"1492"},
+ {t:"Louis XIV installe la cour à Versailles",y:1682,yl:"1682"},{t:"Prise de la Bastille",y:1789,yl:"1789"},
+ {t:"Napoléon sacré empereur",y:1804,yl:"1804"},{t:"L'école devient gratuite et obligatoire (lois Jules Ferry)",y:1882,yl:"1881-1882"},
+ {t:"Inauguration de la tour Eiffel",y:1889,yl:"1889"},{t:"Premiers pas sur la Lune",y:1969,yl:"1969"}
+];
+function genFrise(){
+  let pickE;for(let g=0;g<50;g++){const c=shuffle(EVENTS).slice(0,4).sort((a,b)=>a.y-b.y);if(c.every((e,k)=>!k||e.y-c[k-1].y>=40)){pickE=c;break}}
+  if(!pickE)pickE=[EVENTS[0],EVENTS[3],EVENTS[7],EVENTS[11]];
+  const shown=shuffle(pickE),order=pickE.map(e=>shown.indexOf(e));
+  return{d:'hist',gen:'hist',pr:{frise:1},kind:'order',items:shown,order,tags:['frise'],conf:false,
+    prompt:"Frise du temps : touche les 4 événements du plus ancien au plus récent.",visual:'',label:'Frise : '+pickE.map(e=>e.t).join(' / '),expect:pickE.map(e=>`${e.t} (${e.yl})`).join(' → '),
+    hint:"Pense aux grandes périodes : "+FRISE+" Un événement « av. J.-C. » est plus ancien que tous ceux d'après J.-C.",
+    diag:a=>{const ok=(a||[]).filter((x,k)=>x===order[k]).length;return`${ok} événement${ok>1?'s':''} sur 4 ${ok>1?'sont':'est'} à la bonne place. Commence par chercher le plus ancien.`},
+    explain:'Dans l\'ordre : '+pickE.map(e=>`${e.t} (${e.yl})`).join(', puis ')+'.',draft:false};
+}
+function orderHTML(q,i){return`<div class="ord">${q.items.map((e,k)=>`<button type="button" class="ordb" data-i="${i}" data-k="${k}"><span class="num"></span>${e.t}</button>`).join('')}</div><button type="button" class="btn ghost ordreset" data-i="${i}">Recommencer l'ordre</button>`}
+function checkOrder(q,a){if(!a||a.length!==q.items.length)return{s:0,g:'(ordre incomplet)'};return{s:a.every((x,k)=>x===q.order[k])?1:0,g:a.map(k=>q.items[k].t).join(' → ')}}
+function orderReveal(el,q){if(el.querySelector('.frise'))return;el.querySelector('.ord').insertAdjacentHTML('afterend',`<ol class="frise">${q.order.map(k=>`<li><b>${q.items[k].yl}</b>${q.items[k].t}</li>`).join('')}</ol>`)}
+GENS.hist=pr=>pr?.frise||(!pr?.id&&Math.random()<.3)?genFrise():genCult('hist',pr);
+GENS.geog=pr=>pr?.map||(!pr?.id&&Math.random()<.45)?genMap(pr):genCult('geog',pr);
+
+/* ================= étape 2 : contre-la-montre ================= */
+function chronoQ(){const P=CUR_PER,t=pick(P<=1?['tab','tab','add','dbl']:['tab','tab','add','comp','dbl','half','div']);
+  if(t==='tab'){const a=rnd(2,9),b=rnd(2,9);return{q:`${a} × ${b}`,a:a*b}}
+  if(t==='div'){const a=rnd(2,9),b=rnd(2,9);return{q:`${a*b} ÷ ${a}`,a:b}}
+  if(t==='add'){if(Math.random()<.5){const a=rnd(12,89),b=rnd(3,9);return{q:`${a} + ${b}`,a:a+b}}const a=rnd(2,9)*10,b=rnd(1,9)*10;return{q:`${a} + ${b}`,a:a+b}}
+  if(t==='comp'){const a=rnd(11,89);return{q:`${a} + ? = 100`,a:100-a}}
+  if(t==='dbl'){const a=rnd(11,49);return{q:`Double de ${a}`,a:2*a}}
+  const a=rnd(6,49)*2;return{q:`Moitié de ${a}`,a:a/2}}
+
+/* ================= étape 2 : ceintures ================= */
+const BELTS=[['Blanche','#ffffff'],['Jaune','#ffd23f'],['Orange','#ff8a1a'],['Verte','#18a35f'],['Bleue','#2b5cff'],['Marron','#8a5a2b'],['Noire','#1b2240']];
+const BELT_TH=[0,3,6,10,15,21,28];
+function belts(p){const out={};const all=[];for(const s of p.sessions)for(const it of s.items)all.push(it);for(const it of (p.mlog||[]))all.push(it);
+  for(const k of DK){const its=all.filter(i=>i.d===k),pts=its.reduce((a,b)=>a+b.s,0),last=its.slice(-10),acc=last.length?last.reduce((a,b)=>a+b.s,0)/last.length:0;
+    let lv=0;while(lv<6&&pts>=BELT_TH[lv+1])lv++;if(lv===6&&acc<.8)lv=5;
+    out[k]={lv,pts,next:lv<6?BELT_TH[lv+1]:null}}return out}
+const beltSVG=lv=>`<svg viewBox="0 0 60 30" class="belt" aria-hidden="true"><rect x="2" y="9" width="56" height="12" rx="3" fill="${BELTS[lv][1]}" stroke="#1b2240" stroke-width="2"/><path d="M24 6 h12 v18 h-12 Z" fill="${BELTS[lv][1]}" stroke="#1b2240" stroke-width="2"/><path d="M27 24 l-5 6 M33 24 l5 6" stroke="#1b2240" stroke-width="3" stroke-linecap="round"/></svg>`;
+function beltsHTML(p,compact){const B=belts(p);
+  return`<div class="belts">${DK.map(k=>{const b=B[k],pc=b.next==null?100:Math.min(100,(b.pts-BELT_TH[b.lv])/(b.next-BELT_TH[b.lv])*100);
+    return`<div class="beltrow" style="${dc(k)}">${beltSVG(b.lv)}<div><b>${DOM[k].l}</b><span>Ceinture ${BELTS[b.lv][0].toLowerCase()}${b.next==null?(b.lv===6?' : le sommet !':''):` · encore ${dec(Math.max(0,b.next-b.pts))} pt${b.next-b.pts>1?'s':''}`}</span>${compact?'':`<div class="meter"><i style="width:${pc}%;background:${DCOL[k]}"></i></div>`}</div></div>`}).join('')}</div>`}
 /* ================= couleurs des matières ================= */
-const DCOL={add:'#2451e6',sub:'#0d7fc9',mul:'#7442e0',div:'#c93d84',pb:'#d9590a',conj:'#d93a30',gram:'#128a50',orth:'#0b8a7f',num:'#2f62b8',frac:'#b86e00',mes:'#0d7d9c',geo:'#6a2fd1'};
+const DCOL={add:'#2451e6',sub:'#0d7fc9',mul:'#7442e0',div:'#c93d84',pb:'#d9590a',conj:'#d93a30',gram:'#128a50',orth:'#0b8a7f',hist:'#9a4d1c',geog:'#4d7c0f',sci:'#0369a1',num:'#2f62b8',frac:'#b86e00',mes:'#0d7d9c',geo:'#6a2fd1'};
 const dc=k=>`--dc:${DCOL[k]}`;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -652,7 +935,7 @@ try{const r=localStorage.getItem(KEY);if(r){const o=JSON.parse(r);if(o&&o.profil
 DB.settings=Object.assign({period:'auto',showAns:false},DB.settings||{});
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch(e){canSave=false}$('#warn').hidden=canSave};
 $('#warn').hidden=canSave;
-const fixP=p=>Object.assign(p,{sessions:p.sessions||[],pending:p.pending||[],xp:p.xp||0,badges:p.badges||{},goal:p.goal||null,board:p.board||{pos:0,tour:0},roll:p.roll||null});
+const fixP=p=>Object.assign(p,{sessions:p.sessions||[],pending:p.pending||[],xp:p.xp||0,badges:p.badges||{},goal:p.goal||null,board:p.board||{pos:0,tour:0},cards:p.cards||{},chrono:p.chrono||{best:0,hist:[]},mlog:p.mlog||[],daily:p.daily||{last:null,streak:0,jokers:1},roll:p.roll||null});
 const prof=n=>fixP(DB.profiles[n]||(DB.profiles[n]={}));
 const testProf=()=>fixP(DB.test||(DB.test={}));
 const period=()=>DB.settings.period==='auto'?autoPer():+DB.settings.period;
@@ -673,13 +956,22 @@ const BADGES=[
   {id:'progress',n:'En progrès',x:'Gagner 2 points sur sa moyenne récente',ic:'↑',c:'#128a50',t:(p,s)=>{const pr=p.sessions.slice(-4,-1);return pr.length===3&&s.note>=pr.reduce((a,b)=>a+b.note,0)/3+2}},
   {id:'comeback',n:'Rattrapage réussi',x:'Réussir toutes les questions de rattrapage',ic:'↺',c:'#0b8a7f',t:(p,s)=>{const r=s.items.filter(i=>i.r);return r.length>0&&r.every(i=>i.s>=.5)}},
   {id:'stars',n:'Chasseur d\'étoiles',x:'Gagner les 3 cases étoiles d\'une partie',ic:'★',c:'#d4a000',t:(p,s)=>s.stars>=3},
-  {id:'calc',n:'Roi du calcul',x:'Réussir les 4 opérations du premier coup',ic:'+×',c:'#2451e6',t:(p,s)=>['add','sub','mul','div'].every(d=>allOk(s.items,[d]))},
-  {id:'conj',n:'As de la conjugaison',x:'Réussir les 4 verbes du premier coup',ic:'Vb',c:'#c93d84',t:(p,s)=>s.items.filter(i=>!i.r&&i.d==='conj').length>=4&&allOk(s.items,['conj'])},
-  {id:'plume',n:"Plume d'or",x:'Grammaire et orthographe du premier coup',ic:'Aa',c:'#d4a000',t:(p,s)=>allOk(s.items,['gram'])&&allOk(s.items,['orth'])},
+  {id:'calc',n:'Roi du calcul',x:'Réussir tous les calculs posés d\'une partie du premier coup',ic:'+×',c:'#2451e6',t:(p,s)=>s.items.filter(i=>!i.r&&['add','sub','mul','div'].includes(i.d)).length>=2&&allOk(s.items,['add','sub','mul','div'])},
+  {id:'conj',n:'As de la conjugaison',x:'Réussir toutes les conjugaisons d\'une partie du premier coup',ic:'Vb',c:'#c93d84',t:(p,s)=>s.items.filter(i=>!i.r&&i.d==='conj').length>=2&&allOk(s.items,['conj'])},
+  {id:'plume',n:"Plume d'or",x:'Réussir la grammaire ou l\'orthographe d\'une partie du premier coup',ic:'Aa',c:'#d4a000',t:(p,s)=>allOk(s.items,['gram','orth'])},
   {id:'brave',n:'Persévérant',x:'Retrouver 3 réponses au 2e essai dans une séance',ic:'2e',c:'#e0661a',t:(p,s)=>s.items.filter(i=>i.tries===2&&i.s>=.5).length>=3},
   {id:'regular',n:'Régulier',x:'3 séances en 7 jours',ic:'7j',c:'#0b8a7f',t:(p)=>p.sessions.filter(x=>Date.now()-x.at<7*864e5).length>=3},
   {id:'ten',n:'Grand travailleur',x:'Terminer 10 séances',ic:'10',c:'#7442e0',t:(p)=>p.sessions.length>=10},
   {id:'tour',n:'Tour du plateau',x:"Arriver au bout du jeu de l'oie",ic:'63',c:'#d93a30',t:(p)=>p.board.tour>=1},
+  {id:'lynx',n:'Œil de lynx',x:"Trouver l'erreur de Plume du premier coup",ic:'?!',c:'#0b8a7f',t:(p,s)=>!!s&&s.items.some(i=>i.t.includes("Le prof, c'est toi")&&i.s===1&&!i.r)},
+  {id:'calib',n:'Bien calibré',x:'Dire « Sûr ! » au moins 2 fois dans une partie, et avoir raison à chaque fois',ic:'≈',c:'#7442e0',t:(p,s)=>{if(!s)return false;const c=s.items.filter(i=>i.c===3);return c.length>=2&&c.every(i=>i.s===1)}},
+  {id:'cards10',n:'Collectionneur',x:'Gagner 10 cartes pour son album',ic:'10',c:'#9a4d1c',m:1,t:p=>Object.keys(p.cards).length>=10},
+  {id:'cards30',n:'Grand collectionneur',x:'Gagner 30 cartes pour son album',ic:'30',c:'#4d7c0f',m:1,t:p=>Object.keys(p.cards).length>=30},
+  {id:'daily7',n:'Assidu',x:'7 jours de suite avec une mission ou une partie',ic:'7j',c:'#e0661a',m:1,t:p=>p.daily.streak>=7},
+  {id:'carto',n:'Cartographe',x:'Placer un lieu sur la carte du premier coup',ic:'N↑',c:'#4d7c0f',t:(p,s)=>!!s&&s.items.some(i=>i.t.includes('carte de France')&&i.s===1)},
+  {id:'tempo',n:'Maître du temps',x:"Remettre une frise dans l'ordre du premier coup",ic:'↔',c:'#9a4d1c',t:(p,s)=>!!s&&s.items.some(i=>i.t.includes('frise')&&i.s===1)},
+  {id:'eclair',n:'Éclair',x:'20 bonnes réponses au contre-la-montre',ic:'60s',c:'#e0661a',m:1,t:p=>p.chrono.best>=20},
+  {id:'belt3',n:'Ceinture verte',x:'Obtenir une ceinture verte dans une matière',ic:'Vert',c:'#18a35f',m:1,t:p=>Object.values(belts(p)).some(b=>b.lv>=3)},
   {id:'lvl5',n:'Champion',x:'Atteindre le niveau 5',ic:'N5',c:'#d4a000',t:(p)=>level(p.xp).n>=5}
 ];
 const medal=(b,on)=>`<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 2 L32 22 L44 2 Z" fill="${on?b.c:'#9aa3c0'}" opacity=".6"/><circle cx="32" cy="38" r="24" fill="${on?b.c:'#9aa3c0'}"/><circle cx="32" cy="38" r="19" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="4 3"/><text x="32" y="45" text-anchor="middle" font-family="Fredoka,system-ui,sans-serif" font-weight="700" font-size="${b.ic.length>2?14:19}" fill="#fff">${b.ic}</text></svg>`;
@@ -764,7 +1056,7 @@ function mountBoard(root,p,ctx={}){
 }
 
 /* ================= vues ================= */
-const VIEWS=['home','quiz','res','parent','help'];
+const VIEWS=['home','quiz','res','parent','help','album','chrono'];
 const show=v=>{for(const id of VIEWS)$('#v-'+id).hidden=id!==v;$('#testbar').hidden=!((S&&S.test&&v==='quiz')||(v==='res'&&$('#v-res').dataset.test==='1'));window.scrollTo(0,0)};
 function ask(text,yes='Oui'){return new Promise(res=>{$('#mtext').textContent=text;$('#myes').textContent=yes;$('#modal').hidden=false;
   const done=v=>{$('#modal').hidden=true;$('#myes').onclick=$('#mno').onclick=null;res(v)};$('#myes').onclick=()=>done(true);$('#mno').onclick=()=>done(false);$('#myes').focus()})}
@@ -774,19 +1066,27 @@ function playerHTML(p,name){const L=level(p.xp),g=goalState(p),nb=Object.keys(p.
     <div class="stats"><span class="stat"><b>${nb}</b> / ${BADGES.length} badges</span><span class="stat"><b>${run}</b> séance${run>1?'s':''} de suite ≥ 14</span><span class="stat">Case <b>${p.board.pos}</b> · tour ${p.board.tour+1}</span></div>
     ${g?`<div class="goal"><b>Objectif récompense : ${esc(g.text)}</b><p class="small" style="margin:2px 0 0">${g.lab} — ${g.cur} / ${g.target}${g.done?' · Objectif atteint, bravo !':''}</p><div class="xp"><i style="width:${g.cur/g.target*100}%"></i></div></div>`:''}</div></div>`}
 function renderHome(){
+  if(CH&&!CH.done){CH.done=true;document.removeEventListener('keydown',CH.kb);CH=null}
   CUR_PER=period();
   const names=Object.keys(DB.profiles);
   $('#hello').innerHTML=`${mascot('happy',70,'wave')}<h2>Salut ! On joue ?</h2>`;
   $('#profiles').innerHTML=names.map(n=>`<button class="pchip${n===DB.current?' on':''}" data-n="${esc(n)}">${esc(n)}</button>`).join('');
   if(!$('#name').value&&DB.current)$('#name').value=DB.current;
   $('#perInfo').textContent=PER[CUR_PER];
-  const L=[['add','Addition'],['sub','Soustraction'],['mul',CUR_PER===1?'Multiplication et tables':'Multiplication'],['div','Division'],['conj','4 verbes à conjuguer'],['gram','Grammaire'],['orth','Orthographe'],['num',CUR_PER<=2?'Grands nombres':'Nombres et décimaux'],...(CUR_PER>1?[['frac','Fractions']]:[]),['mes','Mesures'],['geo','Géométrie'],['pb','Un problème']];
+  const L=[['hist','Histoire'],['geog','Géographie'],['sci','Sciences'],['orth',"Le prof, c'est toi"],['add','Addition'],['sub','Soustraction'],['mul',CUR_PER===1?'Multiplication et tables':'Multiplication'],['div','Division'],['conj','4 verbes à conjuguer'],['gram','Grammaire'],['orth','Orthographe'],['num',CUR_PER<=2?'Grands nombres':'Nombres et décimaux'],...(CUR_PER>1?[['frac','Fractions']]:[]),['mes','Mesures'],['geo','Géométrie'],['pb','Un problème']];
   $('#planList').innerHTML=L.map(x=>`<span style="${dc(x[0])}">${x[1]}</span>`).join('');
   S=null;updName();$('#sub').textContent="Apprendre en s'amusant : chaque séance fait avancer ton pion sur le plateau.";show('home');
 }
+function missionHTML(p){const done=p.daily.mission===today();
+  return`<div class="mission"><div><h2 style="font-size:24px">Mission du jour</h2><p style="margin:4px 0">3 questions variées, environ 5 minutes. Elle fait avancer ta série de jours et ton pion d'une case.</p>${streakHTML(p)}</div>
+    <div>${done?'<p class="good" style="margin:0">Mission accomplie aujourd\'hui. Reviens demain !</p>':'<button class="btn sun" id="missionBtn">Lancer la mission</button>'}</div></div>`}
 function updName(){const n=$('#name').value.trim(),p=DB.profiles[n]?prof(n):null;
   $('#pend').textContent=p&&p.pending.length?`${Math.min(3,p.pending.length)} défi${p.pending.length>1?'s':''} de rattrapage t'attend${p.pending.length>1?'ent':''} au début : à toi de jouer !`:'';
   $('#track').disabled=!(p&&p.sessions.length);
+  $('#missionCard').innerHTML=p||n?missionHTML(p||fixP({})):`<h2 style="font-size:24px">Mission du jour</h2><p>Écris ton prénom pour lancer ta mission du jour : 3 questions, 5 minutes, et ta série de jours commence !</p>`;
+  $('#chronoCard').innerHTML=`<div class="mission"><div><h2 style="font-size:24px">Contre-la-montre</h2><p style="margin:4px 0">60 secondes de calcul mental pour battre ton propre record. Ton fantôme court avec toi !</p>${p&&p.chrono.best?`<p class="small" style="margin:0">Ton record : <b>${p.chrono.best}</b> bonne${p.chrono.best>1?'s':''} réponse${p.chrono.best>1?'s':''}</p>`:''}</div><div><button class="btn" id="chronoBtn"${n?'':' disabled'}>Relever le défi</button></div></div>`;
+  $('#beltCard').hidden=!p;if(p)$('#beltCard').innerHTML=`<details><summary class="f">Mes ceintures</summary>${beltsHTML(p,false)}</details>`;
+  $('#albumBtn').hidden=!p;if(p)$('#albumBtn').textContent=`Mon album (${Object.keys(p.cards).length}/${CARD_TOTAL})`;
   $('#playerCard').innerHTML=p?playerHTML(p,n):`<div class="player">${mascot('think',104)}<div><h3>Crée ton joueur</h3><p>Écris ton prénom puis appuie sur <b>Jouer !</b> Tu gagneras des points, des niveaux, des badges, et ton pion avancera sur le grand jeu de l'oie.</p></div></div>`;
   mountBoard($('#homeBoard'),p||fixP({}),{demo:!p,onDone:()=>{$('#playerCard').innerHTML=playerHTML(p,n)}});
 }
@@ -796,25 +1096,44 @@ $('#name').addEventListener('keydown',e=>{if(e.key==='Enter')start()});
 $('#start').onclick=()=>start();
 $('#track').onclick=()=>{const n=$('#name').value.trim();if(DB.profiles[n]&&prof(n).sessions.length)renderReport(n,null,false)};
 $('#parentLink').onclick=()=>renderParent(false);
+$('#missionCard').addEventListener('click',e=>{if(e.target.closest('#missionBtn'))start(false,'mission')});
+$('#chronoCard').addEventListener('click',e=>{if(e.target.closest('#chronoBtn')){const n=$('#name').value.trim();if(n){DB.current=n;prof(n);save();renderChrono(n)}}});
+$('#albumBtn').onclick=()=>{const n=$('#name').value.trim();if(DB.profiles[n])renderAlbum(n)};
 
 /* ================= séance ================= */
 let S=null,TRACK_RO=null;
+const NQ=12;
 function buildQuestions(p,per){
-  CUR_PER=per||period();
+  CUR_PER=per||period();OWNED=new Set(Object.keys(p.cards||{}));BUILD_USED=[];
   const qs=[],retry=p.pending.slice(0,3);
   for(const r of retry){if(!GENS[r.gen])continue;const q=GENS[r.gen](r.pr);q.retry=true;qs.push(q)}
-  const tenses=shuffle(['pres','fut','imp','pc']),groups=shuffle([1,2,3,pick([0,3,1])]);
+  const tenses=shuffle(['pres','fut','imp','pc']),groups=shuffle([1,2,3]);
   const C=()=>{const g=groups.pop();return genConj({verb:pick(VBG[g]),tense:tenses.pop()})};
-  for(const k of['add','C','sub','gram','mul','C','num','orth','div','C','frac','mes','C','geo','pb']){const q=k==='C'?C():GENS[k]();q.gen=q.gen||(q.tags?.[0]==='tables'?'mental':k);qs.push(q)}
-  return{qs,rest:p.pending.slice(retry.length)};
+  const ops=shuffle(['add','sub','mul','div']);
+  /* 12 épreuves : 5 maths, 4 français, 3 culture ; certaines tournent d'une partie à l'autre */
+  let slots=[ops[0],'C','hist',pick(['gram','orth']),ops[1],'sci',CUR_PER===1?'num':pick(['num','frac']),'prof','geog','C2',pick(['mes','geo']),'pb'];
+  const drop=['C2','geog',ops[1]];let extra=qs.length;
+  for(const k of drop){if(extra<=0)break;slots=slots.filter(x=>x!==k);extra--}
+  for(const k of slots){const q=k==='C'||k==='C2'?C():GENS[k]();q.gen=q.gen||(q.tags?.[0]==='tables'?'mental':k);qs.push(q)}
+  return{qs:qs.slice(0,NQ),rest:p.pending.slice(retry.length)};
 }
-function start(test=false){
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const daysBetween=(a,b)=>{const[y1,m1,d1]=a.split('-').map(Number),[y2,m2,d2]=b.split('-').map(Number);return Math.round((new Date(y2,m2-1,d2)-new Date(y1,m1-1,d1))/864e5)};
+function updateDaily(p,mission){const D=p.daily,t=today(),r={joker:false};
+  if(D.last!==t){const g=D.last?daysBetween(D.last,t):99;if(g===1)D.streak++;else if(g===2&&D.jokers>0){D.jokers--;D.streak++;r.joker=true}else D.streak=1;if(D.streak%7===0)D.jokers=Math.min(2,D.jokers+1);D.last=t}
+  if(mission)D.mission=t;return r}
+const curStreak=D=>{if(!D.last)return 0;const g=daysBetween(D.last,today());return g<=1||(g===2&&D.jokers>0)?D.streak:0};
+function buildMission(p){CUR_PER=period();OWNED=new Set(Object.keys(p.cards||{}));BUILD_USED=[];
+  const mk=k=>{const q=GENS[k]();q.gen=q.gen||(q.tags?.[0]==='tables'?'mental':k);return q};
+  return[mk(pick(['hist','geog','sci'])),mk(pick(['mental','num','add','mes'])),pick([()=>mk('orth'),()=>mk('gram'),()=>mk('prof'),()=>{const q=genConj({verb:pick(VBG[pick([1,2,3])]),tense:pick(['pres','fut','imp','pc'])});return q}])()]}
+function start(test=false,mode='game'){
   let n,p;
   if(test){n='Test parent';p=testProf()}else{n=$('#name').value.trim();if(!n){$('#name').focus();$('#pend').textContent="Écris d'abord ton prénom.";return}DB.current=n;p=prof(n);save()}
-  const b=buildQuestions(p),L=b.qs.length;
-  S={name:n,test,qs:b.qs,rest:b.rest,ans:[],st:b.qs.map(()=>({tries:0,done:false,s:0,diag:''})),i:0,t0:Date.now(),combo:0,maxCombo:0,xp:0,stars:0,
-    bonus:new Set([0,1,2].map(k=>{const a=2+Math.floor(k*(L-3)/3),b=1+Math.floor((k+1)*(L-3)/3);return rnd(a,Math.max(a,b))}))};
-  $('#sub').textContent=test?'Séance de test : jouez comme votre enfant, et essayez aussi de vous tromper.':`À toi de jouer, ${n} ! Prends ton temps et utilise le brouillon.`;
+  if(mode==='mission'&&!test&&p.daily.mission===today()){$('#pend').textContent='Mission du jour déjà accomplie : reviens demain !';return}
+  const b=mode==='mission'?{qs:buildMission(p),rest:[]}:buildQuestions(p),L=b.qs.length;
+  S={name:n,test,mode,newCards:[],qs:b.qs,rest:b.rest,ans:[],st:b.qs.map(()=>({tries:0,done:false,s:0,diag:''})),i:0,t0:Date.now(),combo:0,maxCombo:0,xp:0,stars:0,
+    bonus:mode==='mission'?new Set():new Set([0,1,2].map(k=>{const a=2+Math.floor(k*(L-3)/3),b=1+Math.floor((k+1)*(L-3)/3);return rnd(a,Math.max(a,b))}))};
+  if(mode==='mission')$('#sub').textContent='Mission du jour : 3 questions, environ 5 minutes.';else $('#sub').textContent=test?'Séance de test : jouez comme votre enfant, et essayez aussi de vous tromper.':`À toi de jouer, ${n} ! Prends ton temps et utilise le brouillon.`;
   $('#qbox').innerHTML=S.qs.map(card).join('');
   $('#mtrack').innerHTML=`<span class="mpill">Départ</span>${S.qs.map((q,i)=>`<button class="mc" data-i="${i}" style="${dc(q.d)}" aria-label="Question ${i+1}${S.bonus.has(i)?', case étoile':''}">${i+1}${S.bonus.has(i)?`<span class="bs">${ICON.etoile}</span>`:''}</button>`).join('')}<span class="mpill end">Arrivée</span><div class="pawn" id="pawn">${mascot('happy',56)}</div>`;
   if(TRACK_RO)TRACK_RO.disconnect();TRACK_RO=new ResizeObserver(()=>placePawn(false));TRACK_RO.observe($('#mtrack'));
@@ -828,12 +1147,16 @@ function card(q,i){
   if(q.kind==='mcq')a=`<div class="opts">${q.options.map((o,k)=>`<button type="button" class="opt" data-i="${i}" data-k="${k}">${esc(o)}</button>`).join('')}</div>`;
   else if(q.kind==='multi')a=`<div class="fields">${q.fields.map((f,k)=>`<label class="fld"><span>${f.l}</span><input class="inp" inputmode="numeric" autocomplete="off" data-i="${i}" data-f="${k}"></label>`).join('')}</div>`;
   else if(q.kind==='conj')a=`<div class="conj"><span class="pron">${q.lead}</span><input class="inp" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-i="${i}" aria-label="Verbe conjugué"></div>`;
+  else if(q.kind==='map')a=mapSVG(q,i);
+  else if(q.kind==='order')a=orderHTML(q,i);
   else a=`<label class="lab" for="in${i}">Ta réponse</label><input id="in${i}" class="inp" ${q.kind==='num'?'inputmode="decimal"':'autocapitalize="off"'} autocomplete="off" data-i="${i}">${q.unit?`<span class="unit">${q.unit}</span>`:''}`;
   return`<article class="q card" data-i="${i}" style="${dc(q.d)}" hidden>
-    <div class="qtop"><span class="chip">${DOM[q.d].l}</span>${q.retry?'<span class="retry">Défi de rattrapage</span>':''}${S.bonus.has(i)?'<span class="bonus">Case étoile : +10 XP si tu trouves du premier coup</span>':''}${S.test&&DB.settings.showAns?`<span class="peek">Réponse : ${esc(q.expect)}</span>`:''}</div>
+    <div class="qtop"><span class="chip">${q.chip||DOM[q.d].l}</span>${q.retry?'<span class="retry">Défi de rattrapage</span>':''}${S.bonus.has(i)?'<span class="bonus">Case étoile : +10 XP si tu trouves du premier coup</span>':''}${S.test&&DB.settings.showAns?`<span class="peek">Réponse : ${esc(q.expect)}</span>`:''}</div>
     <h2 class="qt">${q.prompt}</h2>${q.visual||''}
+    ${q.clues?`<ol class="clues">${q.clues.map((c,k)=>`<li${k?' hidden':''}>${c}</li>`).join('')}</ol><button type="button" class="btn ghost clueb" data-i="${i}">Un autre indice</button>`:''}
     <div class="ans">${a}</div>
-    <div class="acts"><button type="button" class="btn green chk" data-i="${i}">Vérifier</button><button type="button" class="btn sun hintb" data-i="${i}">Coup de pouce</button></div>
+    ${q.conf?`<p class="small" style="margin:0 0 6px">Choisis ta réponse, puis dis si tu en es sûr :</p><div class="acts"><button type="button" class="btn green chk" data-i="${i}" data-c="3">Sûr !</button><button type="button" class="btn chk" data-i="${i}" data-c="2">Je crois</button><button type="button" class="btn ghost chk" data-i="${i}" data-c="1">Je devine</button><button type="button" class="btn sun hintb" data-i="${i}">Coup de pouce</button></div>`
+      :`<div class="acts"><button type="button" class="btn green chk" data-i="${i}">Vérifier</button><button type="button" class="btn sun hintb" data-i="${i}">Coup de pouce</button></div>`}
     <div class="fb" hidden></div>
     <details class="draft"${q.draft?' open':''}><summary>Brouillon</summary>
       <div class="tools"><button type="button" class="tb on" data-t="pen">Crayon</button><button type="button" class="tb" data-t="eraser">Gomme</button><button type="button" class="tb" data-t="clear">Tout effacer</button></div>
@@ -851,26 +1174,34 @@ function go(i){
 }
 function hud(bump){$('#qxp').textContent=S.xp;$('#flame').textContent=S.combo>=2?`Série ×${S.combo}`:'';if(bump){const c=$('#coin');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}
 function dots(){document.querySelectorAll('#mtrack .mc').forEach(d=>{const i=+d.dataset.i,s=S.st[i];d.classList.remove('g0','g1','g2','cur');if(s.done)d.classList.add(s.s===1?'g1':s.s>0?'g2':'g0');if(i===S.i)d.classList.add('cur')})}
-const filled=i=>{const a=S.ans[i];return Array.isArray(a)?a.length===S.qs[i].fields.length&&[...a].every(x=>x!=null&&x!==''):a!=null&&a!==''};
+const filled=i=>{const a=S.ans[i],q=S.qs[i];if(q.kind==='map')return!!a;if(q.kind==='order')return Array.isArray(a)&&a.length===q.items.length;return Array.isArray(a)?a.length===S.qs[i].fields.length&&[...a].every(x=>x!=null&&x!==''):a!=null&&a!==''};
 const CHEER=['Bravo !','Super !','Génial !','Parfait !','Excellent !','Bien joué !','Trop fort !'];
 const OOPS=["Pas tout à fait… mais tu y es presque !","Oups ! Regarde l'astuce et réessaie.","Pas encore ! Une petite vérification ?","Hmm, presque ! Tu as droit à un 2e essai."];
-function lock(i){cardEl(i).querySelectorAll('input,.opt,.chk,.hintb').forEach(e=>e.disabled=true)}
+function lock(i){cardEl(i).querySelectorAll('input,.opt,.chk,.hintb,.ordb,.ordreset').forEach(e=>e.disabled=true)}
 function feedback(i,cls,face,title,body){const f=cardEl(i).querySelector('.fb');f.className='fb pop '+cls;f.hidden=false;f.innerHTML=`${mascot(face,72)}<div><h3>${title}</h3>${body}</div>`;return f}
-function verify(i){
-  const q=S.qs[i],st=S.st[i];if(st.done)return;const btn=cardEl(i).querySelector('.chk');
-  if(!filled(i)){feedback(i,'try','think',"Écris ta réponse d'abord",'<p>Tu peux chercher dans le brouillon, puis écrire ta réponse et appuyer sur Vérifier.</p>');return}
+function revealClues(i){const el=cardEl(i);el.querySelectorAll('.clues li').forEach(l=>l.hidden=false);const cb=el.querySelector('.clueb');if(cb)cb.hidden=true}
+function verify(i,c){
+  const q=S.qs[i],st=S.st[i];if(st.done)return;const el=cardEl(i),btn=el.querySelector('.chk');
+  if(!filled(i)){feedback(i,'try','think',"Écris ta réponse d'abord",`<p>${q.kind==='mcq'?'Touche une réponse, puis vérifie.':'Tu peux chercher dans le brouillon, puis écrire ta réponse et appuyer sur Vérifier.'}</p>`);return}
+  if(st.tries===0&&q.conf)st.c=+c||2;
   const r=check(q,S.ans[i]);st.tries++;
   if(r.s===1){st.done=true;st.s=st.tries===1?1:.5;let gain=st.tries===1?10:5;const tags=[];
     if(st.tries===1){S.combo++;S.maxCombo=Math.max(S.maxCombo,S.combo);if(S.combo>=3){const b=Math.min(10,2*(S.combo-2));gain+=b;tags.push(`Série ×${S.combo} : +${b}`)}
-      if(S.bonus.has(i)){gain+=10;S.stars++;tags.push('Case étoile : +10')}}else S.combo=0;
-    S.xp+=gain;st.xp=gain;lock(i);
-    feedback(i,'ok','happy',st.tries===1?pick(CHEER):'Bien rattrapé !',`<p><span class="tag">+${gain} XP</span>${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</p>${st.tries===2?`<p>${q.explain}</p>`:''}`);
+      if(S.bonus.has(i)){gain+=10;S.stars++;tags.push('Case étoile : +10')}
+      if(q.conf){if(st.c===3){gain+=5;tags.push('Sûr et juste : +5')}else if(st.c===2){gain+=2;tags.push('Bien senti : +2')}}
+      if(q.clues){const left=q.clues.length-1-(st.clues||0);if(left>0){gain+=3*left;tags.push(`${left} indice${left>1?'s':''} non utilisé${left>1?'s':''} : +${3*left}`)}}}else S.combo=0;
+    S.xp+=gain;st.xp=gain;lock(i);revealClues(i);
+    let cardHtml='';if(q.card&&!OWNED.has(q.card.id)&&!S.newCards.includes(q.card.id)){S.newCards.push(q.card.id);cardHtml=`<p><b>Nouvelle carte pour ton album !</b></p><div class="cards">${tcard(q.card,true,true)}</div>`}
+    feedback(i,'ok','happy',st.tries===1?pick(CHEER):'Bien rattrapé !',`<p><span class="tag">+${gain} XP</span>${tags.map(t=>`<span class="tag">${t}</span>`).join('')}</p>${st.tries===2||q.conf?`<p>${q.explain}</p>`:''}${cardHtml}`);
     burst(btn);flyXP(btn,`+${gain}`);
-  }else if(st.tries===1){S.combo=0;st.diag=q.diag?q.diag(S.ans[i]):'';const tip=st.diag||q.hint;
-    feedback(i,'try','think',r.s>0&&q.kind==='multi'?'Une partie est juste !':pick(OOPS),`<p><b>L'astuce de Plume :</b> ${tip}</p><p class="small">Corrige ta réponse puis appuie sur Réessayer.</p>`);
-    btn.textContent='Réessayer';
-  }else{st.done=true;st.s=r.s>0?.25:0;st.xp=2;S.xp+=2;S.combo=0;lock(i);
+  }else if(st.tries===1){S.combo=0;st.diag=q.diag?q.diag(S.ans[i]):'';const tip=st.diag||q.hint;let extra='';
+    if(q.conf&&st.c===1){S.xp+=2;st.xp=2;extra=`<p><span class="tag">Tu savais que tu n'étais pas sûr : +2 XP</span></p>`}
+    if(q.conf&&st.c===3)extra=`<p class="small">Tu étais sûr de toi : relis bien l'astuce, c'est comme ça qu'on retient le mieux.</p>`;
+    feedback(i,'try','think',r.s>0&&q.kind==='multi'?'Une partie est juste !':pick(OOPS),`<p><b>L'astuce de Plume :</b> ${tip}</p>${extra}<p class="small">Corrige ta réponse puis appuie sur Réessayer.</p>`);
+    if(q.conf)el.querySelectorAll('.chk').forEach((b,k)=>{if(k)b.hidden=true;else b.textContent='Réessayer'});else btn.textContent='Réessayer';
+  }else{st.done=true;st.s=r.s>0?.25:0;st.xp=(st.xp||0)+2;S.xp+=2;S.combo=0;lock(i);revealClues(i);
     feedback(i,'learn','neutral',"Ce n'est pas grave, on comprend ensemble",`<p><b>La réponse :</b> ${esc(q.expect)}</p><p><b>La méthode :</b> ${q.explain}</p><p><span class="tag">+2 XP pour l'effort</span> Ce point reviendra en défi la prochaine fois.</p>`)}
+  if(st.done){if(q.kind==='map')mapReveal(el,q);if(q.kind==='order')orderReveal(el,q)}
   hud(st.done);dots();
 }
 $('#qbox').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;const i=+t.dataset.i;
@@ -878,7 +1209,12 @@ $('#qbox').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)re
 $('#qbox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();const i=+e.target.dataset.i;S.st[i].done?$('#next').click():verify(i)}});
 $('#qbox').addEventListener('click',e=>{
   const o=e.target.closest('.opt');if(o&&!o.disabled){const i=+o.dataset.i;S.ans[i]=+o.dataset.k;o.parentElement.querySelectorAll('.opt').forEach(b=>b.classList.toggle('on',b===o));return}
-  const c=e.target.closest('.chk');if(c){verify(+c.dataset.i);return}
+  const c=e.target.closest('.chk');if(c){verify(+c.dataset.i,c.dataset.c);return}
+  const ob=e.target.closest('.ordb');if(ob&&!ob.disabled){const i=+ob.dataset.i,k=+ob.dataset.k,a=Array.isArray(S.ans[i])?S.ans[i]:(S.ans[i]=[]);if(!a.includes(k))a.push(k);cardEl(i).querySelectorAll('.ordb').forEach(b=>{const n=a.indexOf(+b.dataset.k);b.classList.toggle('on',n>=0);b.querySelector('.num').textContent=n>=0?n+1:''});return}
+  const orr=e.target.closest('.ordreset');if(orr&&!orr.disabled){const i=+orr.dataset.i;S.ans[i]=[];cardEl(i).querySelectorAll('.ordb').forEach(b=>{b.classList.remove('on');b.querySelector('.num').textContent=''});return}
+  const sv=e.target.closest('svg.fmap');if(sv){const i=+sv.dataset.i;if(S.st[i].done)return;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=sv.getScreenCTM();if(!m)return;const q2=pt.matrixTransform(m.inverse());S.ans[i]={x:q2.x,y:q2.y};
+    const g=sv.querySelector('.pins');g.querySelector('.pin')?.remove();g.insertAdjacentHTML('beforeend',`<g class="pin"><circle cx="${q2.x}" cy="${q2.y}" r="9" fill="#f2483c" stroke="#fff" stroke-width="3"/><circle cx="${q2.x}" cy="${q2.y}" r="2.5" fill="#fff"/></g>`);return}
+  const cl=e.target.closest('.clueb');if(cl){const i=+cl.dataset.i,st=S.st[i],li=[...cardEl(i).querySelectorAll('.clues li')],nx=li.find(l=>l.hidden);if(nx){nx.hidden=false;nx.classList.add('pop');st.clues=(st.clues||0)+1}if(!li.some(l=>l.hidden))cl.hidden=true;return}
   const h=e.target.closest('.hintb');if(h){const i=+h.dataset.i;S.st[i].hint=true;feedback(i,'try','think','Coup de pouce',`<p>${S.qs[i].hint}</p>`);return}
   const tb=e.target.closest('.tb');if(tb){const d=tb.closest('details'),cv=d.querySelector('canvas');
     if(tb.dataset.t==='clear'){cv.getContext('2d').clearRect(0,0,cv.width,cv.height);return}
@@ -906,13 +1242,16 @@ function initPad(d){
 /* ================= fin de séance ================= */
 function finish(){
   if(TRACK_RO){TRACK_RO.disconnect();TRACK_RO=null}
+  if(S.mode==='mission')return finishMission();
   const p=S.test?testProf():prof(S.name);
   const items=S.qs.map((q,i)=>{const st=S.st[i],r=check(q,S.ans[i]);
-    return{d:q.d,t:q.tags||[],s:st.done?st.s:0,tries:st.tries,gen:q.gen||q.d,pr:q.pr||null,p:q.label,g:r.g,e:q.expect,x:q.explain,h:q.hint,dg:st.diag||'',r:!!q.retry}});
+    return{d:q.d,t:q.tags||[],s:st.done?st.s:0,tries:st.tries,gen:q.gen||q.d,pr:q.pr||null,p:q.label,g:r.g,e:q.expect,x:q.explain,h:q.hint,dg:st.diag||'',r:!!q.retry,c:st.c||0}});
   const pts=items.reduce((a,b)=>a+b.s,0);
   const sess={at:Date.now(),dur:Math.round((Date.now()-S.t0)/1000),pts,tot:items.length,note:Math.round(pts/items.length*40)/2,items,combo:S.maxCombo,stars:S.stars};
   const xpRows=[['Réponses et bonus',S.xp],['Partie terminée',20]];if(sess.note===20)xpRows.push(['Sans faute',30]);else if(sess.note>=16)xpRows.push(['Belle note',15]);
-  const lvBefore=level(p.xp).n;p.sessions.push(sess);
+  const lvBefore=level(p.xp).n,B0=belts(p);p.sessions.push(sess);
+  S.newCards.forEach(id=>p.cards[id]=sess.at);sess.newCards=S.newCards.slice();updateDaily(p,false);
+  const B1=belts(p);sess.beltUps=DK.filter(k=>B1[k].lv>B0[k].lv).map(k=>({k,lv:B1[k].lv}));sess.beltUps.forEach(b=>xpRows.push([`Ceinture ${BELTS[b.lv][0].toLowerCase()} en ${DOM[b.k].l}`,20]));
   const nb=BADGES.filter(b=>b.id!=='lvl5'&&!p.badges[b.id]&&b.t(p,sess));nb.forEach(b=>{p.badges[b.id]=sess.at;xpRows.push([`Badge « ${b.n} »`,25])});
   sess.xp=xpRows.reduce((a,b)=>a+b[1],0);p.xp+=sess.xp;
   const lb=BADGES.find(b=>b.id==='lvl5');if(!p.badges.lvl5&&lb.t(p,sess)){p.badges.lvl5=sess.at;nb.push(lb)}
@@ -923,6 +1262,99 @@ function finish(){
   p.pending=pend.slice(0,6);save();const test=S.test,name=S.name;S=null;renderReport(name,sess,test);
 }
 
+function finishMission(){
+  const p=S.test?testProf():prof(S.name);
+  const items=S.qs.map((q,i)=>{const st=S.st[i],r=check(q,S.ans[i]);return{d:q.d,t:q.tags||[],s:st.done?st.s:0,tries:st.tries,gen:q.gen||q.d,pr:q.pr||null,p:q.label,g:r.g,e:q.expect,x:q.explain,h:q.hint,dg:st.diag||'',c:st.c||0}});
+  const B0=belts(p);p.mlog=p.mlog.concat(items.map(x=>({d:x.d,s:x.s}))).slice(-300);
+  S.newCards.forEach(id=>p.cards[id]=Date.now());
+  const dly=updateDaily(p,true);const B1=belts(p),ups=DK.filter(k=>B1[k].lv>B0[k].lv).map(k=>({k,lv:B1[k].lv}));
+  const xpRows=[['Réponses et bonus',S.xp],['Mission accomplie',15]];ups.forEach(b=>xpRows.push([`Ceinture ${BELTS[b.lv][0].toLowerCase()} en ${DOM[b.k].l}`,20]));
+  const nb=BADGES.filter(b=>b.m&&!p.badges[b.id]&&b.t(p));nb.forEach(b=>{p.badges[b.id]=Date.now();xpRows.push([`Badge « ${b.n} »`,25])});
+  const lvB=level(p.xp).n,xp=xpRows.reduce((a,b)=>a+b[1],0);p.xp+=xp;p.roll={base:(p.roll?.base||0)+1};
+  const seen=new Set(),pend=[];for(const e of items.filter(x=>x.s<1).map(x=>({gen:x.gen,pr:x.pr,d:x.d,p:x.p})).concat(p.pending)){const k=e.gen+JSON.stringify(e.pr);if(!seen.has(k)){seen.add(k);pend.push(e)}}
+  p.pending=pend.slice(0,6);save();
+  const res={items,xpRows,xp,nb,ups,cards:S.newCards.slice(),dly,lvUp:level(p.xp).n>lvB},name=S.name,test=S.test;S=null;renderMissionResult(name,res,test);
+}
+function streakHTML(p){const D=p.daily,cs=curStreak(D),f=cs===0?0:cs%7===0?7:cs%7;
+  return`<div class="streak" aria-label="Série de ${cs} jours">${[...Array(7)].map((_,k)=>`<i class="${k<f?'on':''}"></i>`).join('')}</div><p class="small" style="margin:4px 0 0">Série : <b>${cs} jour${cs>1?'s':''}</b> de suite · Joker${D.jokers>1?'s':''} : <b>${D.jokers}</b> (protège la série si tu oublies un jour)</p>`}
+function renderMissionResult(name,res,test){
+  ROS.forEach(r=>r.disconnect());ROS=[];const p=test?testProf():prof(name),ok=res.items.filter(x=>x.s>=.5).length,L=level(p.xp),errs=res.items.filter(x=>x.s<1);
+  const v=$('#v-res');v.dataset.test=test?'1':'';
+  v.innerHTML=`${test?'<p class="peek" style="font-size:16px">Mission de test : enregistrée à part.</p>':''}
+   <section class="reward" style="margin-top:0">${mascot('happy',120,'wave')}<div><p class="big">Mission accomplie, ${esc(name)} !</p><p>${ok} bonne${ok>1?'s':''} réponse${ok>1?'s':''} sur 3 · <b>+${res.xp} XP</b>${res.lvUp?` · Niveau ${L.n} débloqué : ${L.t} !`:''}</p>
+     ${res.dly.joker?'<p><b>Joker utilisé :</b> ta série continue malgré le jour manqué.</p>':''}${streakHTML(p)}
+     ${res.xpRows.map(r=>`<div class="xprow"><span>${esc(r[0])}</span><b>+${r[1]}</b></div>`).join('')}</div></section>
+   ${res.cards.length?`<section><h2>Nouvelle${res.cards.length>1?'s':''} carte${res.cards.length>1?'s':''} !</h2><div class="cards">${res.cards.map(id=>tcard(CARD_INDEX[id],true,true)).join('')}</div></section>`:''}
+   ${res.ups.length?beltUpHTML(res.ups):''}
+   ${res.nb.length?`<section><h2>Nouveau badge !</h2><div class="badges">${res.nb.map(b=>`<div class="bdg new">${medal(b,true)}<b>${b.n}</b><span>${b.x}</span></div>`).join('')}</div></section>`:''}
+   <section class="card" id="repBoard"></section>
+   ${errs.length?`<section><h2>Mes défis pour la prochaine fois</h2>${errs.map(x=>`<div class="err" style="border-left-color:${DCOL[x.d]}"><p><b>${esc(x.p)}</b></p><p>La bonne réponse : <span class="good">${esc(x.e)}</span></p><div class="x"><p><b>La méthode :</b> ${x.x}</p></div></div>`).join('')}</section>`:''}
+   <div class="stack-btn" style="margin-top:28px">${test?'<button class="btn ghost" id="home">Espace parent</button>':`<button class="btn green" id="again">Faire une grande partie</button><button class="btn ghost" id="album">Mon album</button><button class="btn ghost" id="home">Accueil</button>`}</div>`;
+  $('#sub').textContent=`Mission du jour de ${name}`;show('res');mountBoard($('#repBoard'),p,{});
+  if(res.cards.length||res.nb.length||res.ups.length)setTimeout(confetti,300);
+  $('#home').onclick=()=>test?renderParent(true):renderHome();
+  if(!test){$('#again').onclick=()=>{$('#name').value=name;start()};$('#album').onclick=()=>renderAlbum(name)}
+}
+function beltUpHTML(ups){return`<section><h2>Nouvelle${ups.length>1?'s':''} ceinture${ups.length>1?'s':''} !</h2><div class="belts">${ups.map(b=>`<div class="beltrow up" style="${dc(b.k)}">${beltSVG(b.lv)}<div><b>${DOM[b.k].l}</b><span>Ceinture ${BELTS[b.lv][0].toLowerCase()} : bravo !</span></div></div>`).join('')}</div></section>`}
+let CH=null;
+function renderChrono(name){
+  ROS.forEach(r=>r.disconnect());ROS=[];CUR_PER=period();const p=prof(name),c=p.chrono,v=$('#v-chrono');
+  v.innerHTML=`<section class="card chronoi">${mascot('happy',110,'wave')}<div><h2 style="font-size:clamp(28px,4vw,36px)">Contre-la-montre</h2>
+    <p>Tu as <b>60 secondes</b> pour répondre au plus grand nombre de calculs. Tape la réponse avec les grosses touches : elle est vérifiée toute seule. Pas de stress : une erreur ne fait rien perdre, on passe juste au calcul suivant.</p>
+    <p>${c.best?`Ton record : <b>${c.best}</b>. Ton fantôme va courir à la vitesse de ton record : essaie de le dépasser !`:'Première fois ? Fais de ton mieux : ce score deviendra ton record à battre.'}</p>
+    ${c.hist.length?`<p class="small">Tes derniers scores : ${c.hist.slice(-6).map(h=>h.s).join(' · ')}</p>`:''}
+    <div class="stack-btn"><button class="btn green" id="chGo">Partez !</button><button class="btn ghost" id="chBack">Retour</button></div></div></section>`;
+  $('#sub').textContent=`Contre-la-montre de ${name}`;show('chrono');
+  $('#chGo').onclick=()=>chronoCount(name);$('#chBack').onclick=renderHome;
+}
+function chronoCount(name){const v=$('#v-chrono');let n=3;const tick=()=>{if(n===0){chronoRun(name);return}v.innerHTML=`<div class="count">${n}</div>`;n--;setTimeout(tick,RM()?250:800)};tick()}
+function chronoRun(name){
+  const p=prof(name),best=p.chrono.best,v=$('#v-chrono'),T=60000;
+  CH={name,score:0,miss:0,t0:performance.now(),q:chronoQ(),typed:'',done:false};
+  v.innerHTML=`<div class="chud"><div class="tbar"><i id="chT"></i></div><span class="f" id="chS">0</span></div>
+    <div class="lanes"><div class="lane"><span>Toi</span><div class="track"><div class="runner" id="chMe">${mascot('happy',40)}</div></div></div>
+    ${best?`<div class="lane ghost"><span>Record (${best})</span><div class="track"><div class="runner" id="chG">${mascot('neutral',40)}</div></div></div>`:''}</div>
+    <div class="chq card"><div class="op" id="chQ"></div><div class="typed" id="chA">&nbsp;</div></div>
+    <div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button class="key" data-k="${k}">${k}</button>`).join('')}<button class="key alt" data-k="del" aria-label="Effacer">⌫</button><button class="key" data-k="0">0</button><button class="key ok" data-k="ok">OK</button></div>`;
+  const scale=Math.max(best+5,20);
+  const show=()=>{$('#chQ').textContent=CH.q.q+(CH.q.q.includes('?')?'':' = ?');$('#chA').innerHTML=CH.typed||'&nbsp;'};
+  const submit=()=>{if(!CH.typed)return;const ok=+CH.typed===CH.q.a,box=v.querySelector('.chq');box.classList.remove('good','bad');void box.offsetWidth;box.classList.add(ok?'good':'bad');
+    if(ok)CH.score++;else CH.miss++;CH.q=chronoQ();CH.typed='';$('#chS').textContent=CH.score;show()};
+  const press=k=>{if(CH.done)return;if(k==='del')CH.typed=CH.typed.slice(0,-1);else if(k==='ok')return submit();else if(CH.typed.length<4)CH.typed+=k;show();if(CH.typed.length>=String(CH.q.a).length)submit()};
+  v.querySelector('.pad').onclick=e=>{const b=e.target.closest('.key');if(b)press(b.dataset.k)};
+  CH.kb=e=>{if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace')press('del');else if(e.key==='Enter')press('ok')};document.addEventListener('keydown',CH.kb);
+  show();
+  const loop=now=>{if(!CH||CH.done)return;const el=Math.min(T,now-CH.t0);$('#chT').style.width=(100-el/T*100)+'%';
+    $('#chMe').style.left=`calc(${Math.min(1,CH.score/scale)*100}% - ${Math.min(1,CH.score/scale)*40}px)`;
+    const g=$('#chG');if(g){const f=Math.min(1,best*el/T/scale);g.style.left=`calc(${f*100}% - ${f*40}px)`}
+    if(el>=T)chronoEnd();else requestAnimationFrame(loop)};requestAnimationFrame(loop);
+}
+function chronoEnd(){
+  const c=CH;c.done=true;document.removeEventListener('keydown',c.kb);const p=prof(c.name),old=p.chrono.best,rec=c.score>old;
+  p.chrono.hist=p.chrono.hist.concat({at:Date.now(),s:c.score}).slice(-30);if(rec)p.chrono.best=c.score;
+  const rows=[['Bonnes réponses',Math.min(40,c.score)]];if(rec&&old>0)rows.push(['Nouveau record',10]);
+  updateDaily(p,false);const nb=BADGES.filter(b=>b.m&&!p.badges[b.id]&&b.t(p));nb.forEach(b=>{p.badges[b.id]=Date.now();rows.push([`Badge « ${b.n} »`,25])});
+  const xp=rows.reduce((a,b)=>a+b[1],0);p.xp+=xp;save();CH=null;
+  const v=$('#v-chrono');
+  v.innerHTML=`<section class="reward">${mascot('happy',120,'wave')}<div><p class="big">${c.score} bonne${c.score>1?'s':''} réponse${c.score>1?'s':''} en 60 secondes !</p>
+    <p>${rec?(old?`<b>Nouveau record !</b> Tu bats ton ancien record de ${old}.`:'<b>Premier record enregistré !</b> À toi de le battre la prochaine fois.'):`Ton record reste ${old}. ${old-c.score<=2?'Tu y étais presque !':'Continue, tu vas y arriver !'}`}</p>
+    ${rows.map(r=>`<div class="xprow"><span>${esc(r[0])}</span><b>+${r[1]}</b></div>`).join('')}
+    <p class="small">Total : +${xp} XP. Le contre-la-montre ne compte pas dans la note : il sert à aller plus vite et à s'amuser.</p></div></section>
+    ${nb.length?`<section style="margin-top:22px"><h2>Nouveau badge !</h2><div class="badges">${nb.map(b=>`<div class="bdg new">${medal(b,true)}<b>${b.n}</b><span>${b.x}</span></div>`).join('')}</div></section>`:''}
+    <div class="stack-btn" style="margin-top:24px"><button class="btn green" id="chAgain">Rejouer</button><button class="btn ghost" id="chHome">Accueil</button></div>`;
+  if(rec||nb.length)setTimeout(confetti,200);
+  $('#chAgain').onclick=()=>renderChrono(c.name);$('#chHome').onclick=renderHome;
+}
+function renderAlbum(name){
+  ROS.forEach(r=>r.disconnect());ROS=[];const p=prof(name),own=p.cards,n=Object.keys(own).length;
+  const v=$('#v-album');
+  v.innerHTML=`<h2 style="font-size:clamp(28px,4vw,38px)">L'album de ${esc(name)}</h2><p>${n} carte${n>1?'s':''} sur ${CARD_TOTAL}. Chaque bonne réponse en histoire, en géographie ou en sciences débloque une carte.</p>
+    <div class="xp" style="max-width:420px"><i style="width:${n/CARD_TOTAL*100}%"></i></div>
+    ${['hist','geog','sci'].map(d=>{const all=CULT[d].map(it=>CARD_INDEX[it.id]),k=all.filter(c=>own[c.id]).length;
+      return`<section style="margin-top:26px"><h3 style="font-size:24px;margin-bottom:10px"><span class="chip" style="${dc(d)}">${DOM[d].l}</span> ${k} / ${all.length}</h3><div class="cards">${all.map(c=>tcard(c,!!own[c.id],false)).join('')}</div></section>`}).join('')}
+    <div class="stack-btn" style="margin-top:28px"><button class="btn" id="albBack">Retour à l'accueil</button></div>`;
+  $('#sub').textContent=`Album de ${name}`;show('album');$('#albBack').onclick=renderHome;
+}
 /* ================= bilan ================= */
 const pct=o=>o&&o.n?o.p/o.n*100:null;
 function stats(sessions,by=x=>x.d,filter=()=>true){const m={};for(const s of sessions)for(const it of s.items)if(filter(it)){for(const k of[].concat(by(it))){(m[k]??={p:0,n:0});m[k].p+=it.s;m[k].n++}}return m}
@@ -933,6 +1365,9 @@ const mood=n=>n>=18?'quel travail ! Tu maîtrises vraiment bien.':n>=15?'très b
 const dt=t=>new Date(t).toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'});
 const dur=s=>`${Math.floor(s/60)} min ${String(s%60).padStart(2,'0')} s`;
 const MEDAL='<svg viewBox="0 0 170 170" aria-hidden="true"><path d="M58 118 L42 166 L63 155 L76 170 L88 124Z" fill="#f2483c"/><path d="M112 118 L128 166 L107 155 L94 170 L82 124Z" fill="#2b5cff"/><circle cx="85" cy="78" r="70" fill="#ffd23f" stroke="#d9a400" stroke-width="8"/><circle cx="85" cy="78" r="56" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3" stroke-dasharray="6 6"/></svg>';
+function confHTML(ss){const it=ss.flatMap(s=>s.items).filter(i=>i.c);if(!it.length)return'';
+  const row=(c,l)=>{const x=it.filter(i=>i.c===c),v=x.length?x.filter(i=>i.s===1).length/x.length*100:null;return`<div class="row" style="grid-template-columns:9em minmax(0,1fr) 3.4em 6em"><b>${l}</b><div class="meter"><i style="width:${v??0}%;background:${col(v)}"></i></div><span class="pc">${P(v)}</span><span class="small" style="margin:0">${x.length} réponse${x.length>1?'s':''}</span></div>`};
+  return`<section><h2>Confiance en soi (pari de confiance)</h2><p class="small">Réussite selon ce que l'enfant a annoncé avant de vérifier, en histoire, géographie et sciences. Un enfant bien « calibré » réussit surtout quand il dit « Sûr ! ».</p>${row(3,'« Sûr ! »')}${row(2,'« Je crois »')}${row(1,'« Je devine »')}</section>`}
 let ROS=[];
 function renderReport(name,sess,test){
   ROS.forEach(r=>r.disconnect());ROS=[];
@@ -965,11 +1400,14 @@ function renderReport(name,sess,test){
       ${sess.combo>=3?`<p style="margin:8px 0 0"><b>Meilleure série :</b> ${sess.combo} bonnes réponses d'affilée</p>`:''}
       ${goodRun(all)>=2?`<p style="margin:4px 0 0"><b>Série de bonnes notes :</b> ${goodRun(all)} séances de suite à 14/20 ou plus</p>`:''}</div></section>
     ${sess.newBadges.length?`<section><h2>Nouveau${sess.newBadges.length>1?'x':''} badge${sess.newBadges.length>1?'s':''} !</h2><div class="badges">${BADGES.filter(b=>sess.newBadges.includes(b.id)).map(b=>`<div class="bdg new">${medal(b,true)}<b>${b.n}</b><span>${b.x}</span></div>`).join('')}</div></section>`:''}
+    ${sess.beltUps?.length?beltUpHTML(sess.beltUps):''}
+    ${sess.newCards?.length?`<section><h2>Nouvelle${sess.newCards.length>1?'s':''} carte${sess.newCards.length>1?'s':''} pour l'album !</h2><div class="cards">${sess.newCards.map(id=>tcard(CARD_INDEX[id],true,true)).join('')}</div></section>`:''}
     ${g?`<section class="goal" style="margin-top:22px"><b>Objectif récompense : ${esc(g.text)}</b><p class="small" style="margin:2px 0 0">${g.lab} — ${g.cur} / ${g.target}${g.done?' · Objectif atteint, bravo !':''}</p><div class="xp"><i style="width:${g.cur/g.target*100}%"></i></div></section>`:''}
     <section><h2>Mes défis pour la prochaine fois</h2>
       ${errs.length?errs.map(x=>`<div class="err" style="border-left-color:${DCOL[x.d]}"><span class="chip" style="${dc(x.d)}">${DOM[x.d].l}</span>${x.r?' <span class="small">(défi de rattrapage)</span>':''}
         <p><b>${esc(x.p)}</b></p><p>Ma réponse : ${esc(x.g)} · La bonne réponse : <span class="good">${esc(x.e)}</span></p>
         <div class="x">${x.dg?`<p><b>Pourquoi je me suis trompé :</b> ${esc(x.dg)}</p>`:''}<p><b>La méthode :</b> ${x.x}</p><p><b>L'astuce à retenir :</b> ${x.h}</p></div></div>`).join('')+'<p class="small">Ces défis reviendront au début de la prochaine partie (3 à la fois). Les réussir rapporte un badge !</p>':'<p class="good">Aucun défi en attente : tout est réussi, bravo !</p>'}</section>`;
+  h+=`<section><h2>Mes ceintures</h2><p class="small">Chaque bonne réponse fait progresser la ceinture de la matière : blanche, jaune, orange, verte, bleue, marron, puis noire.</p>${beltsHTML(p,false)}</section>`;
   h+=`<section><h2>Ma collection de badges</h2><p class="small">${Object.keys(p.badges).length} badge${Object.keys(p.badges).length>1?'s':''} sur ${BADGES.length}. Les badges gris sont encore à gagner.</p>
       <div class="badges">${BADGES.map(b=>`<div class="bdg${p.badges[b.id]?'':' lock'}">${medal(b,!!p.badges[b.id])}<b>${b.n}</b><span>${b.x}</span></div>`).join('')}</div></section>
     <section><details class="parentz" open><summary>Bilan détaillé pour les parents</summary>
@@ -978,6 +1416,7 @@ function renderReport(name,sess,test){
       <div class="legend"><span><i style="background:#2b5cff"></i>${sess?'Cette séance':'Dernière séance'}</span><span><i style="background:#f2483c"></i>Moyenne des 5 dernières</span></div></section>
     <section class="two"><div class="card"><h3>Points forts</h3>${strong.length?`<ul>${strong.map(r=>`<li>${DOM[r.k].l} — ${P(r.v)}</li>`).join('')}</ul>`:'<p class="small">Ils apparaîtront au fil des séances.</p>'}</div>
       <div class="card"><h3>À renforcer</h3>${weak.length?`<ul>${weak.map(r=>`<li>${DOM[r.k].l} — ${P(r.v)}</li>`).join('')}</ul>`:'<p class="good">Tout est acquis pour l\'instant !</p>'}</div></section>
+    ${confHTML(last5)}
     <section><h2>Conjugaison en détail</h2><div class="two"><div>${['présent','futur','imparfait','passé composé'].map(cRow).join('')}</div><div>${['1er groupe','2e groupe','3e groupe','être / avoir'].map(cRow).join('')}</div></div></section>
     <section><h2>Évolution des notes</h2>${all.length<2?'<p class="small">La courbe se dessine dès la 2e séance.</p>':''}<div class="fig line"><svg id="line" role="img" aria-label="Courbe des notes sur 20"></svg></div></section>
     <section><h2>Évolution par compétence</h2><p class="small">Réussite en % à chaque séance (6 dernières). Vert : acquis, orange : en cours, rouge : à renforcer.</p><div class="scroll">${heat}</div></section>
@@ -993,7 +1432,7 @@ function renderReport(name,sess,test){
   mountBoard($('#repBoard'),p,{onDone:()=>{}});
   radar($('#radar'),[{v:k=>pct(cum[k]),c:'#f2483c'},{v:k=>pct(cur[k]),c:'#2b5cff'}]);
   line($('#line'),all.slice(-12));
-  if(sess&&(sess.newBadges.length||sess.lvUp||sess.note>=16))setTimeout(confetti,300);
+  if(sess&&(sess.newBadges.length||sess.lvUp||sess.note>=16||sess.beltUps?.length))setTimeout(confetti,300);
   $('#again').onclick=()=>{if(test)start(true);else{$('#name').value=name;start()}};$('#home').onclick=()=>test?renderParent(true):renderHome();
   $('#cpSum').onclick=()=>copyText(summary(name,rows,strong,weak,errs,sess||lastS),$('#cpMsg'),$('#cpBox'));
 }
@@ -1040,7 +1479,7 @@ function renderParent(skipGate){
   <section class="card"><h2>1. Tester avant de l'envoyer</h2>
     <p>Lancez une vraie partie comme votre enfant la verra : plateau, correction immédiate, deuxième essai, astuces, points, badges, lancer de dé et bilan. Trompez-vous exprès pour voir les astuces.</p>
     <label class="check"><input type="checkbox" id="showAns"${st.showAns?' checked':''}> Afficher la bonne réponse en haut de chaque question (test uniquement)</label>
-    <div class="stack-btn"><button class="btn green" id="tStart">Lancer une partie de test</button>${tp?'<button class="btn ghost" id="tSeen">Voir le bilan de test</button><button class="btn ghost" id="tDel">Effacer les données de test</button>':''}</div>
+    <div class="stack-btn"><button class="btn green" id="tStart">Lancer une partie de test</button><button class="btn ghost" id="tMission">Tester la mission du jour</button>${tp?'<button class="btn ghost" id="tSeen">Voir le bilan de test</button><button class="btn ghost" id="tDel">Effacer les données de test</button>':''}</div>
     <p class="small">Les parties de test sont enregistrées à part, sous le nom « Test parent » : elles n'apparaissent ni dans le suivi, ni dans les badges, ni sur le plateau de votre enfant.</p></section>
   <section class="card"><h2>2. Aperçu des questions</h2><p>Une partie tirée au hasard pour la période choisie, avec la réponse, l'astuce et l'explication de chaque question.</p>
     <div class="stack-btn" style="margin-top:0"><button class="btn ghost" id="pvGo">Générer un aperçu</button></div><div id="pv"></div></section>
@@ -1054,7 +1493,7 @@ function renderParent(skipGate){
       <div><label class="lab" for="gN">Nombre</label><input id="gN" class="inp" inputmode="numeric" value="1"></div></div>
       <div class="stack-btn"><button class="btn ghost" id="gSave">Enregistrer l'objectif</button><button class="btn ghost" id="gClr">Retirer l'objectif</button></div><p id="gMsg" class="status"></p>`
       :"<p class=\"small\">Le profil de votre enfant apparaîtra ici après sa première partie (ou après avoir lancé une partie avec son prénom).</p>"}
-    <p class="small">Repère : une partie fait avancer d'environ 12 à 20 cases, donc un tour de jeu de l'oie demande 4 à 5 parties.</p></section>
+    <p class="small">Repère : une partie fait avancer d'environ 8 à 15 cases (dé compris) et une mission du jour d'environ 4 cases : un tour de jeu de l'oie demande à peu près une semaine et demie de jeu régulier.</p></section>
   <section class="card"><h2>5. Profils et sauvegarde</h2><p>Le suivi est gardé sur cet appareil. Pour le transférer, copiez la sauvegarde ici et collez-la sur l'autre appareil.</p>
     <div class="stack-btn" style="margin-top:0"><button class="btn ghost" id="cpData">Copier la sauvegarde</button></div><p class="status" id="cpMsg"></p>
     <label class="lab" for="imp" style="margin-top:10px">Coller une sauvegarde</label><textarea id="imp" placeholder="Collez ici le texte de sauvegarde"></textarea>
@@ -1065,7 +1504,7 @@ function renderParent(skipGate){
   const desc=()=>{const k=document.querySelector('input[name=per]:checked').value,n=k==='auto'?autoPer():+k;$('#perDesc').textContent=`${PER[n]} : ${PERX[n]}`};desc();
   v.querySelectorAll('input[name=per]').forEach(r=>r.onchange=()=>{DB.settings.period=r.value==='auto'?'auto':+r.value;save();desc();$('#pv').innerHTML=''});
   $('#showAns').onchange=e=>{DB.settings.showAns=e.target.checked;save()};
-  $('#tStart').onclick=()=>start(true);
+  $('#tStart').onclick=()=>start(true);$('#tMission').onclick=()=>start(true,'mission');
   if(tp){$('#tSeen').onclick=()=>renderReport('Test parent',null,true);$('#tDel').onclick=async()=>{if(await ask('Effacer toutes les parties de test ?','Effacer')){DB.test=null;save();renderParent(true)}}}
   $('#pvGo').onclick=()=>{const qs=buildQuestions({pending:[]}).qs;$('#pv').innerHTML=`<p class="small">${PER[CUR_PER]}</p>`+qs.map((q,i)=>`<div class="prev" style="${dc(q.d)}"><p><span class="chip">${DOM[q.d].l}</span> <b>${i+1}. ${q.prompt}</b></p>${q.visual||''}
     ${q.kind==='mcq'?`<p>Choix : ${q.options.map(esc).join(' · ')}</p>`:''}<p><b>Réponse :</b> ${esc(q.expect)}</p><p><b>Coup de pouce :</b> ${q.hint}</p><p><b>Explication :</b> ${q.explain}</p></div>`).join('')};
@@ -1085,11 +1524,29 @@ function renderParent(skipGate){
 let helpFrom='home';
 const HELP_TABS=[['how','Comment ça marche'],['faq','FAQ'],['aide','Aide']];
 function helpHow(){
-  const C=[['add','Addition posée'],['sub','Soustraction posée'],['mul','Multiplication posée'],['div','Division (quotient et reste)'],['conj','4 verbes à conjuguer'],['gram','Grammaire'],['orth','Homophones'],['num','Grands nombres'],['frac','Fractions'],['mes','Conversions de mesures'],['geo','Géométrie'],['pb','Un problème']];
+  const C=[['hist','Histoire'],['geog','Géographie'],['sci','Sciences'],['add','Addition posée'],['sub','Soustraction posée'],['mul','Multiplication posée'],['div','Division (quotient et reste)'],['conj','4 verbes à conjuguer'],['gram','Grammaire'],['orth','Homophones'],['num','Grands nombres'],['frac','Fractions'],['mes','Conversions de mesures'],['geo','Géométrie'],['pb','Un problème']];
   return`<h3>Une partie en bref</h3>
-  <p>Une partie compte 15 questions, différentes à chaque fois, et dure en général 15 à 25 minutes. Elle couvre le programme de CM1 :</p>
+  <p>Une partie compte 12 questions, différentes à chaque fois, et dure en général 15 minutes environ. Les épreuves tournent d'une partie à l'autre pour couvrir tout le programme de CM1 : à chaque partie, 5 questions de mathématiques (dont 2 calculs posés et un problème), 4 de français (dont 2 verbes à conjuguer et un « Le prof, c'est toi ») et 3 de culture (histoire, géographie, sciences). Les défis de rattrapage prennent place dans ces 12 questions.</p>
   <div class="epr">${C.map(c=>`<span style="${dc(c[0])}">${c[1]}</span>`).join('')}</div>
   <p class="small">Conjugaison : un verbe par temps (présent, futur, imparfait, passé composé), des 1er, 2e et 3e groupes, plus être et avoir. Grammaire : nature des mots et sujet du verbe. Homophones : a/à, et/est, son/sont, on/ont, ou/où, ces/ses. Géométrie : périmètre, aire et vocabulaire des figures.</p>
+  <h3>Histoire, géographie et sciences</h3>
+  <ul><li><b>Détective du temps</b> (histoire) : des indices se dévoilent un par un et l'enfant place le mystère sur la frise : Préhistoire, Antiquité, Moyen Âge, Temps modernes, Époque contemporaine. Moins il utilise d'indices, plus il gagne de points.</li>
+  <li><b>Où suis-je ?</b> (géographie) : fleuves, montagnes, villes, régions et outre-mer, à retrouver grâce à des indices.</li>
+  <li><b>Prédis, puis vérifie</b> (sciences) : l'enfant prédit le résultat d'une expérience avant de découvrir l'explication.</li></ul>
+  <ul><li><b>Carte de France</b> (géographie) : l'enfant pose son pion sur une ville, une montagne ou une mer. S'il est loin, Plume lui indique la distance et la direction à suivre.</li>
+  <li><b>Frise du temps</b> (histoire) : remettre 4 événements dans l'ordre, du plus ancien au plus récent, puis découvrir les dates.</li></ul>
+  <h3>Le pari de confiance</h3>
+  <p>Pour ces questions, l'enfant ne touche pas « Vérifier » mais annonce son degré de certitude : <b>Sûr !</b>, <b>Je crois</b> ou <b>Je devine</b>. Il gagne des points bonus quand il est sûr et a raison, et aussi quand il a dit « Je devine » et s'est trompé, parce qu'il savait qu'il n'était pas sûr. Apprendre à savoir ce que l'on sait est une compétence précieuse. Le bilan des parents montre cette « confiance en soi ».</p>
+  <h3>Le prof, c'est toi</h3>
+  <p>Plume fait un exercice (une multiplication, une conjugaison ou trois phrases) et se trompe exprès. L'enfant doit trouver la ligne fausse. Repérer l'erreur d'un autre consolide fortement les acquis.</p>
+  <h3>Les cartes à collectionner</h3>
+  <p>Chaque bonne réponse en histoire, en géographie ou en sciences débloque une carte illustrée avec une anecdote étonnante. Il y en a ${CARD_TOTAL} à collectionner dans l'album.</p>
+  <h3>Le contre-la-montre</h3>
+  <p>60 secondes de calcul mental (tables, additions, compléments à 100, doubles et moitiés) avec un pavé numérique. L'enfant court contre un « fantôme » qui avance à la vitesse de son propre record : on ne se compare jamais aux autres, seulement à soi-même. Une erreur ne fait rien perdre. Ce mode ne compte pas dans la note.</p>
+  <h3>Les ceintures</h3>
+  <p>Comme au judo, chaque matière a sa ceinture : blanche, jaune, orange, verte, bleue, marron, noire. Chaque bonne réponse (1 point, ou ½ point au 2e essai) fait progresser la ceinture de la matière, dans les parties comme dans les missions. La ceinture noire demande en plus au moins 80 % de réussite sur les 10 dernières questions de la matière. Chaque nouvelle ceinture rapporte 20 XP.</p>
+  <h3>La mission du jour</h3>
+  <p>Une mini-partie de 3 questions (environ 5 minutes), une fois par jour. Elle fait avancer le pion d'une case et entretient une <b>série de jours</b>. Un <b>joker</b> protège la série si l'enfant oublie un jour, et un joker supplémentaire est gagné tous les 7 jours. Une grande partie compte aussi pour la série.</p>
   <h3>Répondre à une question</h3>
   <ul><li>L'enfant écrit sa réponse, puis appuie sur <b>Vérifier</b>. La correction est immédiate.</li>
   <li>S'il se trompe, Plume, le petit crayon mascotte, lui donne une astuce et il a droit à un <b>deuxième essai</b>.</li>
@@ -1101,7 +1558,7 @@ function helpHow(){
   <h3>La note</h3>
   <p>1 point quand la réponse est trouvée du premier coup, ½ point au deuxième essai. La note est ramenée sur 20. Les erreurs ne sont jamais sanctionnées : elles deviennent « Mes défis pour la prochaine fois », avec trois rubriques : pourquoi je me suis trompé, la méthode, l'astuce à retenir.</p>
   <h3>Le plateau de la partie</h3>
-  <p>Les 15 questions forment un parcours de Départ à Arrivée, et Plume avance sur la question en cours. On peut toucher une case pour y revenir. Une fois répondue, chaque case prend une couleur :</p>
+  <p>Les 12 questions forment un parcours de Départ à Arrivée, et Plume avance sur la question en cours. On peut toucher une case pour y revenir. Une fois répondue, chaque case prend une couleur :</p>
   <ul><li><span class="legc" style="background:#18a35f"></span>vert : trouvé du premier coup</li><li><span class="legc" style="background:#f59e0b"></span>orange : trouvé au deuxième essai</li><li><span class="legc" style="background:#2b5cff"></span>bleu : réponse expliquée, on a compris ensemble</li></ul>
   <p>Trois cases étoiles sont placées au hasard : elles rapportent 10 XP de plus si la réponse est trouvée du premier coup.</p>
   <h3>Le grand jeu de l'oie</h3>
@@ -1120,11 +1577,16 @@ function helpHow(){
 }
 const FAQ=[
  ['Faut-il créer un compte ou installer quelque chose ?','Non. Il suffit d\'ouvrir le lien dans un navigateur. Pas de compte, pas d\'application, pas d\'inscription.'],
- ['Quelles données sont collectées ?','Aucune. Le jeu ne collecte, n\'envoie et ne conserve aucune donnée personnelle. La progression de chaque enfant reste enregistrée dans le navigateur de son propre appareil : aucun serveur ne stocke de résultats et personne ne voit ceux des autres.'],
+ ['Quelles données sont collectées ?','Aucune donnée personnelle. La progression de chaque enfant reste enregistrée dans le navigateur de son propre appareil : aucun serveur ne stocke de résultats et personne ne voit ceux des autres. Seul un compteur de visites anonyme (GoatCounter, sans cookie) compte le nombre de visites de la page, pour savoir si le jeu est utilisé : il ne sait pas qui joue et ne voit aucune réponse ni aucun résultat.'],
  ['Sur quels appareils fonctionne le jeu ?','Sur tout navigateur récent (Chrome, Safari, Firefox, Edge), sous Windows, Mac, iPad, Android ou Chromebook. Une tablette est idéale pour le brouillon au doigt ou au stylet.'],
  ['La progression est-elle conservée d\'une fois sur l\'autre ?','Oui, sur le même appareil et dans le même navigateur. Elle est perdue en navigation privée, si l\'on efface les données du navigateur, ou si l\'on change d\'appareil. Pour la transférer, utilisez « Copier la sauvegarde » dans l\'espace parent, puis collez-la sur l\'autre appareil.'],
  ['Plusieurs enfants peuvent-ils utiliser la même tablette ?','Oui. Chaque enfant écrit son prénom et retrouve ses propres points, badges, plateau et bilan.'],
- ['Combien de temps et à quelle fréquence ?','Une partie dure environ 15 à 25 minutes. Deux ou trois parties par semaine sont plus efficaces qu\'une longue séance.'],
+ ['Combien de temps et à quelle fréquence ?','Une grande partie (12 questions) dure environ 15 minutes, la mission du jour (3 questions) environ 5 minutes. L\'idéal : la mission du jour presque tous les jours, et deux grandes parties par semaine.'],
+ ['Qu\'est-ce que la mission du jour ?','Trois questions variées, une fois par jour, pour garder le rythme sans y passer de temps. Elle entretient la série de jours et fait avancer le pion d\'une case. Si l\'enfant oublie un jour, un joker protège sa série.'],
+ ['À quoi sert le pari de confiance ?','En histoire, en géographie et en sciences, l\'enfant annonce s\'il est sûr, s\'il croit ou s\'il devine avant de vérifier. Cela n\'enlève jamais de points à la note : seuls des points d\'expérience bonus sont en jeu. L\'objectif est qu\'il apprenne à reconnaître ce qu\'il sait vraiment.'],
+ ['À quoi sert le contre-la-montre ?','À gagner en rapidité sur le calcul mental, de façon ludique : 60 secondes pour battre son propre record. Il ne compte pas dans la note et rapporte quelques points d\'expérience.'],
+ ['Que veulent dire les ceintures ?','Elles montrent la progression dans chaque matière, de la ceinture blanche à la noire. Elles avancent avec les bonnes réponses et ne redescendent jamais, pour encourager sans sanctionner. Le bilan détaillé reste la référence pour savoir ce qui est acquis.'],
+ ['Comment fonctionnent les cartes ?','Une bonne réponse en histoire, en géographie ou en sciences débloque la carte correspondante, avec une anecdote. L\'album se trouve sur l\'accueil (bouton « Mon album »). Les questions sur les cartes pas encore gagnées reviennent plus souvent.'],
  ['Comment est calculée la note ?','1 point par réponse trouvée du premier coup, ½ point au deuxième essai, puis la note est ramenée sur 20. Une réponse expliquée après deux essais ne rapporte pas de point mais donne 2 XP pour l\'effort.'],
  ['Pourquoi certaines questions reviennent-elles ?','Les questions manquées reviennent au début de la partie suivante, sous forme de « défis » (3 au maximum à la fois), avec de nouveaux nombres. Les réussir fait progresser… et peut rapporter le badge « Rattrapage réussi ».'],
  ['Le programme ne correspond pas à ce que fait la classe.','Dans l\'espace parent, rubrique « Période du programme », choisissez la période qui convient. Par exemple, restez en période 2 si les nombres décimaux n\'ont pas encore été étudiés.'],
@@ -1141,6 +1603,8 @@ function helpFaq(){return FAQ.map(([q,a])=>`<details><summary>${q}</summary><p>$
 function helpAide(){return`<h3>Pendant une partie</h3>
   <ul><li><b>Répondre</b> : écrivez la réponse puis touchez « Vérifier ». La touche Entrée du clavier fonctionne aussi.</li>
   <li><b>Choix multiples</b> : touchez une proposition (elle devient colorée), puis « Vérifier ».</li>
+  <li><b>Carte</b> : touchez la carte pour poser le pion (on peut le déplacer avant de vérifier). <b>Frise</b> : touchez les événements dans l'ordre ; « Recommencer l'ordre » efface.</li>
+  <li><b>Histoire, géographie, sciences</b> : touchez une proposition, puis « Sûr ! », « Je crois » ou « Je devine ». Le bouton « Un autre indice » dévoile l'indice suivant.</li>
   <li><b>Brouillon</b> : touchez « Brouillon » pour l'ouvrir ou le fermer. « Crayon » pour écrire, « Gomme » pour effacer une partie, « Tout effacer » pour repartir de zéro.</li>
   <li><b>Se déplacer</b> : boutons « Précédente » et « Suivante », ou touchez une case du plateau.</li>
   <li><b>Terminer</b> : sur la dernière question, touchez « Arrivée : voir mon bilan ». Les questions non vérifiées comptent zéro.</li>
@@ -1171,9 +1635,10 @@ $('#howBtn').onclick=()=>renderHelp('how','home');
 $('#faqLink').onclick=()=>renderHelp('faq','home');
 $('#qhelp').onclick=()=>renderHelp('aide','quiz');
 
-window.__rv={GENS,check,buildQuestions,words,doRoll,fixP,setPer:n=>{CUR_PER=n}};
+window.__rv={GENS,check,buildQuestions,words,doRoll,fixP,proj,MAP_T,chronoQ,belts,setPer:n=>{CUR_PER=n}};
 renderHome();
 }
 </script>
+<script data-goatcounter="https://revisions-cm1.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
